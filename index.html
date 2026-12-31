@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+!DOCTYPE html>
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
@@ -163,12 +163,16 @@
           <div class="text-[11px] font-medium text-navy/65 flex items-center gap-1.5">
             <span id="aiDot" class="inline-block w-2 h-2 rounded-full bg-skyapp"></span>
             <span id="aiStatusText">IA Offline (Camada 1 ativa)</span>
+            <span class="text-[10px] font-bold text-skyapp">• v3.1</span>
           </div>
         </div>
       </div>
 
       <!-- Ações rápidas do topo -->
       <div class="flex items-center gap-1.5">
+        <button onclick="forceAppReload()" title="Forçar atualização do app" class="p-2 rounded-xl text-navy/75 hover:bg-ice active:scale-95 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v1m0 14v1m8-8h-1M5 12H4m13.657-5.657l-.707.707M7.05 16.95l-.707.707m12.728 0l-.707-.707M7.05 7.05l-.707-.707"/></svg>
+        </button>
         <button onclick="resetAllConfirm()" title="Nova vistoria" class="p-2 rounded-xl text-navy/75 hover:bg-ice active:scale-95 transition">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
         </button>
@@ -2319,6 +2323,25 @@
         goStep(1);
         showToast('Nova vistoria iniciada.');
       });
+    }
+
+    // Força limpeza de Service Workers/caches antigos e recarrega o index.html novo
+    async function forceAppReload() {
+      try {
+        if ('caches' in window) {
+          const keys = await caches.keys();
+          await Promise.all(keys.map(k => caches.delete(k)));
+        }
+        if ('serviceWorker' in navigator) {
+          const regs = await navigator.serviceWorker.getRegistrations();
+          await Promise.all(regs.map(r => r.unregister()));
+        }
+      } catch (e) {
+        console.warn('Limpeza de cache ignorada:', e);
+      }
+      const url = new URL(window.location.href);
+      url.searchParams.set('v', Date.now().toString());
+      window.location.replace(url.toString());
     }
 
     /* =========================================================================
