@@ -1,0 +1,8 @@
+{
+  "name": "IA Vistorias - Teste Cozinha",
+  "short_name": "IA Vistoria",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f3f4f6",
+  "theme_color": "#1e3a8a"
+}
