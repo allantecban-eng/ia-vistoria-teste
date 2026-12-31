@@ -1,202 +1,656 @@
-<!-- ... existing code ... -->
-          <div class="text-[11px] font-medium text-navy/65 flex items-center gap-1.5">
-            <span id="aiDot" class="inline-block w-2 h-2 rounded-full bg-skyapp"></span>
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#153252" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>IA Vistorias — v4.0</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Nunito:wght@800;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            navy: '#153252',
+            skyapp: '#0284C7',
+            ice: '#F1F5F9',
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            brand: ['Nunito', 'Inter', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    :root { --navy: #153252; --sky: #0284C7; --white: #FFFFFF; --ice: #F1F5F9; }
+    body { background: var(--ice); color: var(--navy); font-family: 'Inter', system-ui, sans-serif; }
+    .card { background: #fff; border-radius: 16px; box-shadow: 0 2px 10px rgba(21,50,82,.06); border: 1px solid rgba(21,50,82,.08); }
+    .chip { border: 1.5px solid rgba(21,50,82,.15); background: #fff; color: var(--navy); transition: all .15s ease; }
+    .chip.active { background: var(--sky); border-color: var(--sky); color: #fff; }
+    .avoid-break { break-inside: avoid; page-break-inside: avoid; }
+    @media print {
+      header, #bottomBar, .no-print { display: none !important; }
+      body { background: #fff !important; }
+      .card { box-shadow: none !important; border: none !important; }
+      .print-page { page-break-after: always; }
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-24">
+
+  <!-- ===================== CABEÇALHO ===================== -->
+  <header class="sticky top-0 z-30 bg-white border-b border-navy/10 shadow-sm no-print">
+    <div class="max-w-2xl mx-auto px-3 pt-2.5 pb-2 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <svg width="36" height="28" viewBox="0 0 120 96" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Logo IA Vistorias">
+          <path d="M28 78C15.8 78 6 68.5 6 56.8C6 46.8 13.2 38.4 22.8 36.2C24.8 24.4 35.1 15.5 47.5 15.5C50.9 15.5 54.1 16.2 57.1 17.4C62.2 10.5 70.4 6 79.7 6C95.2 6 107.8 18.5 107.8 34C107.8 35.4 107.7 36.8 107.5 38.1C113.7 41.4 118 47.9 118 55.4C118 67.9 107.9 78 95.4 78H28Z" fill="#E0F2FE" stroke="#153252" stroke-width="5.5" stroke-linejoin="round"/>
+          <path d="M16 62C19 70 25 74 34 74H93C103 74 112 67 113 56C108 64 100 67 90 67H34C25 67 20 65 16 62Z" fill="#BAE6FD"/>
+          <circle cx="48" cy="48" r="4.8" fill="#153252"/><circle cx="74" cy="48" r="4.8" fill="#153252"/>
+          <path d="M53 55C55.5 61.5 66.5 61.5 69 55" stroke="#153252" stroke-width="4.2" stroke-linecap="round"/>
+        </svg>
+        <div>
+          <div class="font-brand font-black text-base text-navy leading-none">IA Vistorias</div>
+          <div class="text-[11px] font-medium text-navy/65 flex items-center gap-1.5 mt-0.5">
+            <span class="inline-block w-2 h-2 rounded-full bg-skyapp"></span>
             <span id="aiStatusText">IA Offline Ativa</span>
             <span class="text-[10px] font-bold text-skyapp">• v4.0</span>
           </div>
         </div>
       </div>
-<!-- ... existing code ... -->
+      <button onclick="resetarVistoria()" title="Nova vistoria limpa" class="p-2 rounded-xl bg-ice text-navy hover:bg-navy/10 text-xs font-bold">↻</button>
+    </div>
+
     <!-- Barra de Navegação das 3 Telas -->
     <div class="max-w-2xl mx-auto px-3 pb-2.5">
       <div class="grid grid-cols-3 gap-1.5 bg-ice p-1 rounded-xl">
-        <button id="navStep1" onclick="goStep(1)" class="step-tab py-1.5 px-1 rounded-lg text-xs font-semibold text-center transition">1. Capa</button>
-        <button id="navStep2" onclick="goStep(2)" class="step-tab py-1.5 px-1 rounded-lg text-xs font-semibold text-center transition">2. Ambientes</button>
-        <button id="navStep4" onclick="goStep(4)" class="step-tab py-1.5 px-1 rounded-lg text-xs font-semibold text-center transition">3. Finalizar</button>
+        <button id="navStep1" onclick="goStep(1)" class="py-1.5 px-1 rounded-lg text-xs font-bold text-center transition bg-navy text-white">1. Capa</button>
+        <button id="navStep2" onclick="goStep(2)" class="py-1.5 px-1 rounded-lg text-xs font-semibold text-center transition text-navy/70">2. Ambientes</button>
+        <button id="navStep3" onclick="goStep(3)" class="py-1.5 px-1 rounded-lg text-xs font-semibold text-center transition text-navy/70">3. Finalizar</button>
       </div>
     </div>
   </header>
-<!-- ... existing code ... -->
-      <!-- Painel discreto da IA Offline -->
-      <div class="card p-3.5 flex items-center justify-between gap-2 border border-skyapp/25">
-        <div class="flex items-center gap-2.5">
-          <span class="w-2.5 h-2.5 rounded-full bg-skyapp shrink-0"></span>
-          <div>
-            <div class="text-xs font-bold text-navy">IA Offline integrada e ativa</div>
-            <div class="text-[11px] text-navy/65">Foco por região do item, cor predominante HSV/HSL (ignora bordas/reflexos) e alerta local de manchas e nitidez.</div>
-          </div>
-        </div>
-        <span class="shrink-0 text-[10px] font-bold px-2 py-1 rounded-lg bg-ice text-skyapp">Ativa</span>
+
+  <main class="max-w-2xl mx-auto px-3 pt-4 space-y-4">
+    <section id="step1" class="space-y-4"></section>
+    <section id="step2" class="space-y-4 hidden"></section>
+    <section id="step3" class="space-y-4 hidden"></section>
+  </main>
+
+  <!-- Barra Inferior Fixa -->
+  <div id="bottomBar" class="fixed bottom-0 inset-x-0 bg-white border-t border-navy/10 px-3 py-2.5 z-20 no-print">
+    <div class="max-w-2xl mx-auto flex items-center justify-between gap-2" id="bottomBarContent"></div>
+  </div>
+
+  <!-- Modal Adicionar Ambiente -->
+  <div id="roomModal" class="fixed inset-0 bg-navy/50 z-50 hidden items-end sm:items-center justify-center p-3">
+    <div class="bg-white rounded-2xl w-full max-w-md p-4 space-y-3 max-h-[85vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-extrabold text-navy">Adicionar Ambiente</h3>
+        <button onclick="closeRoomModal()" class="text-navy/60 font-bold text-sm px-2">✕</button>
       </div>
-
-      <!-- Identificação da Vistoria (Padrão Pleno) -->
-      <div class="card p-4 space-y-3">
-        <div class="flex items-center gap-2">
-          <span class="w-1.5 h-4 rounded-full bg-skyapp inline-block"></span>
-          <h2 class="text-sm font-extrabold text-navy">Dados da Vistoria</h2>
-        </div>
-
-        <div class="grid grid-cols-2 gap-2.5">
-          <div class="space-y-1">
-            <label class="text-[11px] font-bold text-navy/70">Número</label>
-            <input id="metaNumero" type="text" value="${escapeHtml(state.meta.numero || '')}" oninput="state.meta.numero=this.value; saveState();" placeholder="#21117" class="w-full px-3 py-2 rounded-xl bg-ice border border-navy/10 text-xs font-semibold text-navy" />
-          </div>
-          <div class="space-y-1">
-            <label class="text-[11px] font-bold text-navy/70">Tipo *</label>
-            <select id="metaTipo" onchange="state.meta.tipo=this.value; saveState();" class="w-full px-3 py-2 rounded-xl bg-ice border border-navy/10 text-xs font-semibold text-navy">
-              ${['Entrada','Saída','Saída Comparativa','Constatação','Revistoria (Saída)','Pré - Vistoria de saída','Rotina','Entrada Nts','Orçamento','Instalação de Placas'].map(t => `<option value="${t}" ${state.meta.tipo === t ? 'selected' : ''}>${t}</option>`).join('')}
-            </select>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-2 gap-2.5">
-          <div class="space-y-1">
-            <label class="text-[11px] font-bold text-navy/70">Modelo de Vistoria</label>
-            <select id="metaModelo" onchange="state.meta.modelo=this.value; saveState();" class="w-full px-3 py-2 rounded-xl bg-ice border border-navy/10 text-xs font-semibold text-navy">
-              ${['Entrada Modelo','Saída Modelo','Padrão Comercial','Apartamento / Studio'].map(m => `<option value="${m}" ${(state.meta.modelo || 'Entrada Modelo') === m ? 'selected' : ''}>${m}</option>`).join('')}
-            </select>
-          </div>
-          <div class="space-y-1">
-            <label class="text-[11px] font-bold text-navy/70">Mobiliado</label>
-            <select id="metaMobiliado" onchange="state.meta.mobiliado=this.value; saveState();" class="w-full px-3 py-2 rounded-xl bg-ice border border-navy/10 text-xs font-semibold text-navy">
-              ${['Não','Sim','Semi-mobiliado'].map(mb => `<option value="${mb}" ${(state.meta.mobiliado || 'Não') === mb ? 'selected' : ''}>${mb}</option>`).join('')}
-            </select>
-          </div>
-        </div>
-
-        <div class="space-y-1">
-          <label class="text-[11px] font-bold text-navy/70">Cliente / Imobiliária *</label>
-          <input id="metaCliente" type="text" value="${escapeHtml(state.meta.cliente || '')}" oninput="state.meta.cliente=this.value; saveState();" placeholder="Ex.: Inovare Vistorias Imob" class="w-full px-3 py-2 rounded-xl bg-ice border border-navy/10 text-xs font-semibold text-navy" />
-        </div>
-
-        <div class="space-y-1">
-          <label class="text-[11px] font-bold text-navy/70">Identificação / Imóvel</label>
-          <input id="metaIdentificacao" type="text" value="${escapeHtml(state.meta.identificacao || '')}" oninput="state.meta.identificacao=this.value; saveState();" placeholder="Ex.: Apto 42 — Ed. Parque Valinhos" class="w-full px-3 py-2 rounded-xl bg-ice border border-navy/10 text-xs font-semibold text-navy" />
-        </div>
-
-        <div class="space-y-1">
-          <label class="text-[11px] font-bold text-navy/70">Vistoriador(a)</label>
-          <input id="metaVistoriador" type="text" value="${escapeHtml(state.meta.vistoriador || '')}" oninput="state.meta.vistoriador=this.value; saveState();" placeholder="Nome do vistoriador" class="w-full px-3 py-2 rounded-xl bg-ice border border-navy/10 text-xs font-semibold text-navy" />
-        </div>
+      <div class="grid grid-cols-2 gap-2" id="roomPresetList"></div>
+      <div class="flex gap-2 pt-1">
+        <input id="customRoomName" type="text" placeholder="Ou digite outro nome..." class="flex-1 px-3 py-2 rounded-xl bg-ice border border-navy/10 text-xs" />
+        <button onclick="addCustomRoom()" class="px-3 py-2 rounded-xl bg-navy text-white text-xs font-bold">Adicionar</button>
       </div>
-        </div>
-        <span class="shrink-0 text-[10px] font-bold px-2 py-1 rounded-lg bg-ice text-skyapp">Ativa</span>
-      </div>
-<!-- ... existing code ... -->
-      const statusEl = document.getElementById('aiStatusText');
-      if (statusEl) {
-        statusEl.textContent = onnxSession ? 'IA Offline Ativa (YOLO)' : 'IA Offline Ativa';
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       ESTADO PRINCIPAL (SALVO AUTOMATICAMENTE NO LOCALSTORAGE)
+       ========================================================================= */
+    const STORAGE_KEY = 'ia_vistorias_v4_state';
+    const DEFAULT_ITEMS = [
+      'Porta, batentes e guarnições',
+      'Piso e rodapés',
+      'Parede',
+      'Teto',
+      'Luminária',
+      'Tomadas / interruptores',
+      'Janela',
+      'Limpeza'
+    ];
+    const EXTRA_ITEMS = [
+      'Armário', 'Gabinete', 'Pia', 'Torneira', 'Sifão', 'Vaso sanitário',
+      'Box', 'Chuveiro', 'Registro de agua', 'Ralo', 'Espelho',
+      'Ar-condicionado', 'Ventilador', 'Exaustor', 'Depurador/coifa',
+      'Campainha', 'Interfone', 'Persiana', 'Fechadura', 'Soleira', 'Guarda corpo'
+    ];
+    const ROOM_PRESETS = [
+      'Sala', 'Sacada', 'Wc (social)', 'Dormitório (1)', 'Dormitório (2 suite)',
+      'Wc (2)', 'Cozinha', 'Área de serviço', 'Hall / Corredor', 'Garagem', 'Escritório', 'Área externa'
+    ];
+    const COLOR_OPTIONS = ['branca','bege','cinza','marrom','preta','prata','azul','verde','amarela','lilás','vermelha'];
+    const ESTADO_OPTIONS = ['Em bom estado','Em bom estado e funcionando','Pintura nova','Pintura usada','Em regular estado','Em mau estado'];
+
+    let state = loadState();
+    let currentStep = 1;
+    let activeRoomId = state.rooms[0]?.id || null;
+
+    function defaultState() {
+      return {
+        meta: {
+          numero: '#21117',
+          tipo: 'Entrada',
+          modelo: 'Entrada Modelo',
+          mobiliado: 'Não',
+          cliente: 'Inovare Vistorias Imob',
+          identificacao: '',
+          vistoriador: '',
+          dataHora: new Date().toLocaleString('pt-BR'),
+          obsFaxinado: true,
+          obsHidraulico: true,
+          obsEletrico: true,
+          obsPinturaNova: false,
+          localizacao: 'Modo Offline',
+          fachadaFoto: null
+        },
+        rooms: []
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        const parsed = JSON.parse(raw);
+        return { ...defaultState(), ...parsed, meta: { ...defaultState().meta, ...(parsed.meta || {}) }, rooms: parsed.rooms || [] };
+      } catch {
+        return defaultState();
       }
     }
-<!-- ... existing code ... -->
-              // 2. Região para leitura de cor (foco no objeto principal: remove bordas laterais para não misturar piso com parede)
-              const rx = mainBox ? Math.floor(mainBox[0]) : Math.floor(w * 0.30);
-              const ry = mainBox ? Math.floor(mainBox[1]) : Math.floor(itemKey === 'piso' ? h * 0.45 : itemKey === 'teto' ? h * 0.12 : h * 0.25);
-              const rw = mainBox ? Math.max(10, Math.floor(mainBox[2])) : Math.floor(w * 0.40);
-              const rh = mainBox ? Math.max(10, Math.floor(mainBox[3])) : Math.floor(h * 0.38);
 
-              const regionData = ctx.getImageData(
-                Math.min(w - 1, Math.max(0, rx)),
-                Math.min(h - 1, Math.max(0, ry)),
-                Math.min(w - rx, rw),
-                Math.min(h - ry, rh)
-              ).data;
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+    }
 
-              // Agrupamento por cor predominante (moda) em vez de média simples (evita dar cinza/bege misturado)
-              const colorCounts = {};
-              for (let i = 0; i < regionData.length; i += 16) {
-                const cName = classifyRealEstateColor(regionData[i], regionData[i + 1], regionData[i + 2]);
-                colorCounts[cName] = (colorCounts[cName] || 0) + 1;
-              }
-              const colorName = Object.entries(colorCounts).sort((a, b) => b[1] - a[1])[0]?.[0] || 'branca';
-<!-- ... existing code ... -->
+    function resetarVistoria() {
+      if (!confirm('Iniciar uma nova vistoria limpa? Os dados atuais serão apagados.')) return;
+      state = defaultState();
+      activeRoomId = null;
+      saveState();
+      goStep(1);
+    }
+
+    function escapeHtml(s) {
+      return String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    function uid() {
+      return 'id_' + Math.random().toString(36).slice(2, 9);
+    }
+
     /* =========================================================================
-       IA DE COR POR FOCO DO ITEM (HSV/HSL + DESCARTE DE REFLEXO/SOMBRA)
+       IA OFFLINE POR FOCO (COR PREDOMINANTE HSV/HSL + NITIDEZ/MANCHA)
        ========================================================================= */
     function isFunctionalVideoItem(name) {
       const n = String(name || '').toLowerCase();
       return /torneira|sifão|sifao|vaso|descarga|chuveiro|registro|campainha|interfone|ar[- ]?condicionado|ventilador|exaustor|depurador|coifa|fogão|cooktop/.test(n);
     }
 
-    function getFocusRegionForItem(itemKey, w, h, mainBox) {
-      if (mainBox) {
-        return {
-          rx: Math.max(0, Math.floor(mainBox[0])),
-          ry: Math.max(0, Math.floor(mainBox[1])),
-          rw: Math.max(12, Math.floor(mainBox[2])),
-          rh: Math.max(12, Math.floor(mainBox[3]))
+    function classifyColorHSV(r, g, b) {
+      const rn = r / 255, gn = g / 255, bn = b / 255;
+      const max = Math.max(rn, gn, bn), min = Math.min(rn, gn, bn);
+      const d = max - min;
+      let h = 0;
+      if (d !== 0) {
+        if (max === rn) h = ((gn - bn) / d) % 6;
+        else if (max === gn) h = (bn - rn) / d + 2;
+        else h = (rn - gn) / d + 4;
+        h = Math.round(h * 60);
+        if (h < 0) h += 360;
+      }
+      const s = max === 0 ? 0 : d / max;
+      const v = max;
+
+      if (v < 0.22) return 'preta';
+      if (s < 0.14) {
+        if (v > 0.78) return 'branca';
+        if (v > 0.55) return 'prata';
+        return 'cinza';
+      }
+      if (h >= 15 && h <= 45) return v < 0.58 ? 'marrom' : 'bege';
+      if (h > 45 && h <= 68) return 'amarela';
+      if (h > 68 && h <= 165) return 'verde';
+      if (h > 165 && h <= 255) return 'azul';
+      if (h > 255 && h <= 325) return 'lilás';
+      return 'vermelha';
+    }
+
+    function getFocusBox(itemName, w, h) {
+      const k = String(itemName || '').toLowerCase();
+      if (k.includes('piso')) return { x: Math.floor(w * 0.25), y: Math.floor(h * 0.48), rw: Math.floor(w * 0.50), rh: Math.floor(h * 0.40) };
+      if (k.includes('teto')) return { x: Math.floor(w * 0.25), y: Math.floor(h * 0.08), rw: Math.floor(w * 0.50), rh: Math.floor(h * 0.35) };
+      if (k.includes('porta') || k.includes('armário') || k.includes('armario')) return { x: Math.floor(w * 0.30), y: Math.floor(h * 0.22), rw: Math.floor(w * 0.40), rh: Math.floor(h * 0.56) };
+      return { x: Math.floor(w * 0.30), y: Math.floor(h * 0.28), rw: Math.floor(w * 0.40), rh: Math.floor(h * 0.40) };
+    }
+
+    function analyzeImageOffline(dataUrl, itemName) {
+      return new Promise(resolve => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const w = 160, h = 160;
+          canvas.width = w; canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+
+          const box = getFocusBox(itemName, w, h);
+          const data = ctx.getImageData(box.x, box.y, box.rw, box.rh).data;
+          const counts = {};
+          let sumLuma = 0, n = 0;
+
+          for (let i = 0; i < data.length; i += 4) {
+            const r = data[i], g = data[i + 1], b = data[i + 2];
+            const luma = 0.299 * r + 0.587 * g + 0.114 * b;
+            if (luma > 246 || luma < 20) continue; // ignora reflexo/sombra extrema
+            sumLuma += luma; n++;
+            const c = classifyColorHSV(r, g, b);
+            counts[c] = (counts[c] || 0) + 1;
+          }
+          const avgLuma = n ? sumLuma / n : 128;
+          const color = Object.entries(counts).sort((a, b) => b[1] - a[1])[0]?.[0] || 'branca';
+          resolve({ color, dark: avgLuma < 55 });
         };
-      }
-      const k = String(itemKey || '').toLowerCase();
-      if (k.includes('piso')) return { rx: Math.floor(w * 0.25), ry: Math.floor(h * 0.48), rw: Math.floor(w * 0.50), rh: Math.floor(h * 0.40) };
-      if (k.includes('teto')) return { rx: Math.floor(w * 0.25), ry: Math.floor(h * 0.08), rw: Math.floor(w * 0.50), rh: Math.floor(h * 0.35) };
-      if (k.includes('porta') || k.includes('armario') || k.includes('armário')) return { rx: Math.floor(w * 0.30), ry: Math.floor(h * 0.22), rw: Math.floor(w * 0.40), rh: Math.floor(h * 0.56) };
-      return { rx: Math.floor(w * 0.30), ry: Math.floor(h * 0.28), rw: Math.floor(w * 0.40), rh: Math.floor(h * 0.40) };
+        img.onerror = () => resolve({ color: 'branca', dark: false });
+        img.src = dataUrl;
+      });
     }
 
-    function analyzeDominantColorSmart(ctx, w, h, itemKey, mainBox) {
-      const { rx, ry, rw, rh } = getFocusRegionForItem(itemKey, w, h, mainBox);
-      const data = ctx.getImageData(
-        Math.min(w - 1, rx),
-        Math.min(h - 1, ry),
-        Math.max(1, Math.min(w - rx, rw)),
-        Math.max(1, Math.min(h - ry, rh))
-      ).data;
+    function stampPhotoDataUrl(file, roomLabel, itemLabel) {
+      return new Promise(resolve => {
+        const reader = new FileReader();
+        reader.onload = e => {
+          const img = new Image();
+          img.onload = () => {
+            const maxDim = 960;
+            const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+            const w = Math.round(img.width * scale);
+            const h = Math.round(img.height * scale);
+            const c = document.createElement('canvas');
+            c.width = w; c.height = h;
+            const ctx = c.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
 
-      const colorCounts = {};
-      for (let i = 0; i < data.length; i += 16) {
-        const r = data[i], g = data[i + 1], b = data[i + 2];
-        const luma = 0.299 * r + 0.587 * g + 0.114 * b;
-        // Ignora reflexo estourado (lâmpada/janela) e sombra profunda
-        if (luma > 248 || luma < 22) continue;
-        const cName = classifyRealEstateColor(r, g, b);
-        colorCounts[cName] = (colorCounts[cName] || 0) + 1;
-      }
-      const sorted = Object.entries(colorCounts).sort((a, b) => b[1] - a[1]);
-      return sorted[0]?.[0] || 'branca';
+            const ts = new Date().toLocaleString('pt-BR');
+            const label = `IA Vistorias • ${state.meta.numero || ''} • ${ts}`;
+            ctx.fillStyle = 'rgba(21,50,82,0.82)';
+            ctx.fillRect(0, 0, Math.min(w, Math.max(240, label.length * 7.5)), 28);
+            ctx.fillStyle = '#FFFFFF';
+            ctx.font = 'bold 12px Inter, sans-serif';
+            ctx.fillText(label, 8, 18);
+
+            resolve({ dataUrl: c.toDataURL('image/jpeg', 0.72), timestamp: ts });
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
     }
-      }
+
+    /* =========================================================================
+       NAVEGAÇÃO ENTRE AS 3 TELAS
+       ========================================================================= */
+    function goStep(step) {
       currentStep = step;
-      [1, 2, 3, 4].forEach(n => {
-        const el = document.getElementById(`step${n}`);
-        if (el) el.classList.toggle('hidden', n !== step);
-      });
-      [1, 2, 4].forEach(n => {
+      [1, 2, 3].forEach(n => {
+        document.getElementById(`step${n}`).classList.toggle('hidden', n !== step);
         const tab = document.getElementById(`navStep${n}`);
-        if (!tab) return;
-        const isActive = (n === step) || (n === 2 && step === 3);
-        if (isActive) {
-          tab.className = 'step-tab py-1.5 px-1 rounded-lg text-xs font-bold text-center transition bg-navy text-white shadow-sm';
-        } else {
-          tab.className = 'step-tab py-1.5 px-1 rounded-lg text-xs font-semibold text-center transition text-navy/70 hover:text-navy';
-        }
+        if (n === step) tab.className = 'py-1.5 px-1 rounded-lg text-xs font-bold text-center transition bg-navy text-white shadow-sm';
+        else tab.className = 'py-1.5 px-1 rounded-lg text-xs font-semibold text-center transition text-navy/70';
       });
-
       if (step === 1) renderStep1();
       if (step === 2) renderStep2();
       if (step === 3) renderStep3();
-      if (step === 4) renderStep4();
       renderBottomBar();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
-<!-- ... existing code ... -->
-        <!-- Termos da Vistoria Completos (Padrão Inovare no início do laudo) -->
-        <div class="avoid-break border-t border-b border-navy/15 py-3 space-y-2 text-[10px] text-navy/80 leading-relaxed">
-          <div class="text-xs font-extrabold uppercase tracking-wider text-navy">Termos da Vistoria (Lei nº 8.245/91)</div>
-          <p><strong>OBJETIVO:</strong> Registrar fielmente o estado de conservação e funcionamento do imóvel na data da vistoria (Art. 22, V e Art. 23, III da Lei nº 8.245/91). Todas as fotografias integram este laudo como prova documental.</p>
-          <p><strong>TESTES ELÉTRICOS E HIDRÁULICOS:</strong> Realizados por verificação funcional básica. Na ausência de energia ou água, a análise limita-se à inspeção visual. É responsabilidade do locatário conferir a voltagem das tomadas (110V/220V).</p>
-          <p><strong>PINTURA:</strong> Classificada como <em>Pintura nova</em> (recente, sem manchas ou marcas) ou <em>Pintura usada</em> (manchas, falhas, furos ou desgaste). A cor é estimada visualmente.</p>
-          <p><strong>ITENS NÃO VISTORIADOS:</strong> Coberturas de difícil acesso (telhados, caixas d'água, sótãos, shafts), áreas trancadas, superfícies ocultas por móveis e redes de gás/automação.</p>
+
+    function renderBottomBar() {
+      const el = document.getElementById('bottomBarContent');
+      const totalFotos = state.rooms.reduce((a, r) => a + r.items.reduce((b, it) => b + it.photos.length, 0), 0);
+      if (currentStep === 1) {
+        el.innerHTML = `<span class="text-xs font-semibold text-navy/70">${state.rooms.length} ambiente(s)</span>
+          <button onclick="goStep(2)" class="px-4 py-2 rounded-xl bg-skyapp text-white text-xs font-bold">Ir para Ambientes →</button>`;
+      } else if (currentStep === 2) {
+        el.innerHTML = `<button onclick="goStep(1)" class="px-3 py-2 rounded-xl bg-ice text-navy text-xs font-bold">← Capa</button>
+          <span class="text-[11px] font-semibold text-navy/70">${totalFotos} foto(s)/vídeo(s)</span>
+          <button onclick="goStep(3)" class="px-4 py-2 rounded-xl bg-skyapp text-white text-xs font-bold">Finalizar →</button>`;
+      } else {
+        el.innerHTML = `<button onclick="goStep(2)" class="px-3 py-2 rounded-xl bg-ice text-navy text-xs font-bold">← Ambientes</button>
+          <button onclick="window.print()" class="px-4 py-2 rounded-xl bg-navy text-white text-xs font-bold">Salvar PDF / Imprimir</button>`;
+      }
+    }
+
+    /* =========================================================================
+       TELA 1: CAPA (PADRÃO SISTEMAS PLENO)
+       ========================================================================= */
+    function renderStep1() {
+      const m = state.meta;
+      document.getElementById('step1').innerHTML = `
+        <div class="card p-3.5 flex items-center justify-between gap-2 border border-skyapp/25">
+          <div class="flex items-center gap-2.5">
+            <span class="w-2.5 h-2.5 rounded-full bg-skyapp shrink-0"></span>
+            <div>
+              <div class="text-xs font-bold text-navy">IA Offline integrada e ativa</div>
+              <div class="text-[11px] text-navy/65">Foco por região do item, cor predominante HSV/HSL e descarte de bordas/reflexos.</div>
+            </div>
+          </div>
+          <span class="shrink-0 text-[10px] font-bold px-2 py-1 rounded-lg bg-ice text-skyapp">Ativa</span>
         </div>
 
-        <!-- Resumo da Vistoria (Página 3 — Padrão Inovare) -->
-        ${(() => {
-          const totalAmb = state.rooms.length;
-          const totalItens = state.rooms.reduce((acc, r) => acc + r.items.length, 0);
-          const totalMidias = state.rooms.reduce((acc, r) => acc + getRoomPhotoCount(r), 0);
-          const totalAtencao = state.rooms.reduce((acc, r) => acc + r.items.filter(it => it.issuesEnabled && it.issues.length > 0).length, 0);
-          return `
-            <div class="avoid-break space-y-3 border-b border-navy/15 pb-4">
+        <div class="card p-4 space-y-3">
+          <div class="flex items-center gap-2">
+            <span class="w-1.5 h-4 rounded-full bg-skyapp inline-block"></span>
+            <h2 class="text-sm font-extrabold text-navy">Dados da Vistoria</h2>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="space-y-1">
+              <label class="text-[11px] font-bold text-navy/70">Número</label>
+              <input type="text" value="${escapeHtml(m.numero)}" oninput="state.meta.numero=this.value; saveState();" class="w-full px-3 py-2 rounded-xl bg-ice border border-navy/10 text-xs font-semibold text-navy" />
+            </div>
+            <div class="space-y-1">
+              <label class="text-[11px] font-bold text-navy/70">Tipo *</label>
+              <select onchange="state.meta.tipo=this.value; saveState();" class="w-full px-3 py-2 rounded-xl bg-ice border border-navy/10 text-xs font-semibold text-navy">
+                ${['Entrada','Saída','Saída Comparativa','Constatação','Revistoria (Saída)','Pré - Vistoria de saída','Rotina','Entrada Nts','Orçamento','Instalação de Placas'].map(t => `<option value="${t}" ${m.tipo === t ? 'selected' : ''}>${t}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="space-y-1">
+              <label class="text-[11px] font-bold text-navy/70">Modelo de Vistoria</label>
+              <select onchange="state.meta.modelo=this.value; saveState();" class="w-full px-3 py-2 rounded-xl bg-ice border border-navy/10 text-xs font-semibold text-navy">
+                ${['Entrada Modelo','Saída Modelo','Padrão Comercial','Apartamento / Studio'].map(md => `<option value="${md}" ${m.modelo === md ? 'selected' : ''}>${md}</option>`).join('')}
+              </select>
+            </div>
+            <div class="space-y-1">
+              <label class="text-[11px] font-bold text-navy/70">Mobiliado</label>
+              <select onchange="state.meta.mobiliado=this.value; saveState();" class="w-full px-3 py-2 rounded-xl bg-ice border border-navy/10 text-xs font-semibold text-navy">
+                ${['Não','Sim','Semi-mobiliado'].map(mb => `<option value="${mb}" ${m.mobiliado === mb ? 'selected' : ''}>${mb}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+
+          <div class="space-y-1">
+            <label class="text-[11px] font-bold text-navy/70">Cliente / Imobiliária *</label>
+            <input type="text" value="${escapeHtml(m.cliente)}" oninput="state.meta.cliente=this.value; saveState();" class="w-full px-3 py-2 rounded-xl bg-ice border border-navy/10 text-xs font-semibold text-navy" />
+          </div>
+
+          <div class="space-y-1">
+            <label class="text-[11px] font-bold text-navy/70">Identificação / Imóvel</label>
+            <input type="text" value="${escapeHtml(m.identificacao)}" oninput="state.meta.identificacao=this.value; saveState();" placeholder="Ex.: Apto 42 — Ed. Parque Valinhos" class="w-full px-3 py-2 rounded-xl bg-ice border border-navy/10 text-xs font-semibold text-navy" />
+          </div>
+
+          <div class="space-y-1">
+            <label class="text-[11px] font-bold text-navy/70">Vistoriador(a)</label>
+            <input type="text" value="${escapeHtml(m.vistoriador)}" oninput="state.meta.vistoriador=this.value; saveState();" placeholder="Nome do vistoriador" class="w-full px-3 py-2 rounded-xl bg-ice border border-navy/10 text-xs font-semibold text-navy" />
+          </div>
+        </div>
+
+        <div class="card p-4 space-y-2.5">
+          <div class="text-xs font-extrabold text-navy">Observações Gerais (Padrão Inovare)</div>
+          <div class="flex flex-wrap gap-2">
+            ${[
+              ['obsFaxinado', 'Imóvel faxinado'],
+              ['obsHidraulico', 'Sistema hidráulico ok'],
+              ['obsEletrico', 'Sistema elétrico ok'],
+              ['obsPinturaNova', 'Pintura nova']
+            ].map(([k, lbl]) => `
+              <button onclick="state.meta.${k}=!state.meta.${k}; saveState(); renderStep1();" class="chip px-3 py-1.5 rounded-xl text-[11px] font-bold ${m[k] ? 'active' : ''}">${m[k] ? '✓ ' : ''}${lbl}</button>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    /* =========================================================================
+       TELA 2: AMBIENTES (UNIFICADA COM VISTORIA DOS ITENS)
+       ========================================================================= */
+    function openRoomModal() {
+      const list = document.getElementById('roomPresetList');
+      list.innerHTML = ROOM_PRESETS.map(name => `
+        <button onclick="addRoom('${name}')" class="px-3 py-2 rounded-xl bg-ice hover:bg-skyapp hover:text-white text-xs font-bold text-navy text-left transition">${name}</button>
+      `).join('');
+      const modal = document.getElementById('roomModal');
+      modal.classList.remove('hidden'); modal.classList.add('flex');
+    }
+
+    function closeRoomModal() {
+      const modal = document.getElementById('roomModal');
+      modal.classList.add('hidden'); modal.classList.remove('flex');
+    }
+
+    function addCustomRoom() {
+      const inp = document.getElementById('customRoomName');
+      const name = inp.value.trim();
+      if (!name) return;
+      inp.value = '';
+      addRoom(name);
+    }
+
+    function addRoom(name) {
+      const room = {
+        id: uid(),
+        name,
+        items: DEFAULT_ITEMS.map(n => ({
+          id: uid(), name: n, state: 'Em bom estado', color: 'branca',
+          desc: '', attention: false, issueText: '', photos: []
+        }))
+      };
+      state.rooms.push(room);
+      activeRoomId = room.id;
+      saveState();
+      closeRoomModal();
+      renderStep2();
+      renderBottomBar();
+    }
+
+    function removeRoom(id) {
+      if (!confirm('Remover este ambiente e suas fotos?')) return;
+      state.rooms = state.rooms.filter(r => r.id !== id);
+      activeRoomId = state.rooms[0]?.id || null;
+      saveState();
+      renderStep2();
+      renderBottomBar();
+    }
+
+    function addExtraItem(roomId, name) {
+      const room = state.rooms.find(r => r.id === roomId);
+      if (!room || !name) return;
+      room.items.push({ id: uid(), name, state: 'Em bom estado', color: 'branca', desc: '', attention: false, issueText: '', photos: [] });
+      saveState();
+      renderStep2();
+    }
+
+    async function handleMediaUpload(roomId, itemId, input, isVideo) {
+      const files = Array.from(input.files || []);
+      if (!files.length) return;
+      const room = state.rooms.find(r => r.id === roomId);
+      const item = room?.items.find(i => i.id === itemId);
+      if (!item) return;
+
+      for (const file of files) {
+        if (isVideo) {
+          const ts = new Date().toLocaleString('pt-BR');
+          item.photos.push({ id: uid(), type: 'video', name: file.name, timestamp: ts, dataUrl: '' });
+        } else {
+          const { dataUrl, timestamp } = await stampPhotoDataUrl(file, room.name, item.name);
+          const ai = await analyzeImageOffline(dataUrl, item.name);
+          item.color = ai.color;
+          item.photos.push({ id: uid(), type: 'photo', dataUrl, timestamp, aiColor: ai.color, darkAlert: ai.dark });
+        }
+      }
+      saveState();
+      renderStep2();
+      renderBottomBar();
+      input.value = '';
+    }
+
+    function deletePhoto(roomId, itemId, photoId) {
+      const room = state.rooms.find(r => r.id === roomId);
+      const item = room?.items.find(i => i.id === itemId);
+      if (!item) return;
+      item.photos = item.photos.filter(p => p.id !== photoId);
+      saveState();
+      if (currentStep === 2) renderStep2();
+      if (currentStep === 3) renderStep3();
+      renderBottomBar();
+    }
+
+    function renderStep2() {
+      const el = document.getElementById('step2');
+      const room = state.rooms.find(r => r.id === activeRoomId) || state.rooms[0];
+      if (room) activeRoomId = room.id;
+
+      el.innerHTML = `
+        <div class="card p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div class="text-xs font-extrabold text-navy">Ambientes (${state.rooms.length})</div>
+            <button onclick="openRoomModal()" class="px-3 py-1.5 rounded-xl bg-skyapp text-white text-xs font-bold">+ Ambiente</button>
+          </div>
+          ${state.rooms.length === 0 ? `<div class="text-xs text-navy/60 py-4 text-center">Nenhum ambiente ainda. Clique em <strong>+ Ambiente</strong> para começar.</div>` : `
+            <div class="flex gap-1.5 overflow-x-auto pb-1">
+              ${state.rooms.map((r, i) => `
+                <button onclick="activeRoomId='${r.id}'; renderStep2();" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold border ${r.id === activeRoomId ? 'bg-navy text-white border-navy' : 'bg-ice text-navy border-navy/10'}">${i + 1}. ${escapeHtml(r.name)}</button>
+              `).join('')}
+            </div>
+          `}
+        </div>
+
+        ${room ? `
+          <div class="flex items-center justify-between px-1">
+            <h2 class="text-sm font-extrabold text-navy">${escapeHtml(room.name)}</h2>
+            <button onclick="removeRoom('${room.id}')" class="text-[11px] font-bold text-red-600">Excluir ambiente</button>
+          </div>
+
+          <div class="space-y-3">
+            ${room.items.map((it, idx) => {
+              const rIdx = state.rooms.indexOf(room) + 1;
+              const code = `${rIdx}.${idx + 1}`;
+              const allowVideo = isFunctionalVideoItem(it.name);
+              return `
+                <div class="card p-3.5 space-y-2.5">
+                  <div class="flex items-center justify-between gap-2">
+                    <div class="text-xs font-extrabold text-navy">${code} ${escapeHtml(it.name)}</div>
+                    <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-ice text-skyapp">${it.photos.length} mídia(s)</span>
+                  </div>
+
+                  <div class="flex flex-wrap gap-2">
+                    <label class="flex-1 text-center cursor-pointer px-3 py-2 rounded-xl bg-skyapp text-white text-xs font-bold">
+                      📷 Foto (${escapeHtml(it.name)})
+                      <input type="file" accept="image/*" capture="environment" multiple class="hidden" onchange="handleMediaUpload('${room.id}','${it.id}',this,false)" />
+                    </label>
+                    ${allowVideo ? `
+                      <label class="cursor-pointer px-3 py-2 rounded-xl bg-navy text-white text-xs font-bold">
+                        🎥 Vídeo
+                        <input type="file" accept="video/*" capture="environment" class="hidden" onchange="handleMediaUpload('${room.id}','${it.id}',this,true)" />
+                      </label>
+                    ` : ''}
+                  </div>
+
+                  ${it.photos.length ? `
+                    <div class="grid grid-cols-3 gap-2">
+                      ${it.photos.map((p, pIdx) => `
+                        <div class="relative bg-ice rounded-xl overflow-hidden border border-navy/10">
+                          ${p.type === 'video'
+                            ? `<div class="h-20 flex items-center justify-center text-[10px] font-bold text-navy p-1 text-center">🎥 Vídeo<br/>${escapeHtml(p.name)}</div>`
+                            : `<img src="${p.dataUrl}" class="w-full h-20 object-cover" />`
+                          }
+                          <button onclick="deletePhoto('${room.id}','${it.id}','${p.id}')" class="absolute top-1 right-1 w-5 h-5 rounded-full bg-navy/80 text-white text-[10px] font-bold">✕</button>
+                          <div class="text-[9px] font-bold text-navy/80 px-1 py-0.5 truncate">${code}${it.photos.length > 1 ? '.' + (pIdx + 1) : ''} ${escapeHtml(it.name)}</div>
+                        </div>
+                      `).join('')}
+                    </div>
+                  ` : ''}
+
+                  <div class="grid grid-cols-2 gap-2">
+                    <select onchange="state.rooms.find(r=>r.id==='${room.id}').items.find(i=>i.id==='${it.id}').state=this.value; saveState();" class="px-2.5 py-1.5 rounded-xl bg-ice border border-navy/10 text-[11px] font-semibold">
+                      ${ESTADO_OPTIONS.map(e => `<option value="${e}" ${it.state === e ? 'selected' : ''}>${e}</option>`).join('')}
+                    </select>
+                    <select onchange="state.rooms.find(r=>r.id==='${room.id}').items.find(i=>i.id==='${it.id}').color=this.value; saveState();" class="px-2.5 py-1.5 rounded-xl bg-ice border border-navy/10 text-[11px] font-semibold">
+                      ${COLOR_OPTIONS.map(c => `<option value="${c}" ${it.color === c ? 'selected' : ''}>Cor: ${c}</option>`).join('')}
+                    </select>
+                  </div>
+
+                  <div class="flex items-center gap-2">
+                    <button onclick="const x=state.rooms.find(r=>r.id==='${room.id}').items.find(i=>i.id==='${it.id}'); x.attention=!x.attention; saveState(); renderStep2();" class="chip px-2.5 py-1 rounded-lg text-[11px] font-bold ${it.attention ? 'active' : ''}">
+                      ${it.attention ? '⚠ Requer atenção' : 'OK (sem avaria)'}
+                    </button>
+                  </div>
+                  ${it.attention ? `
+                    <input type="text" value="${escapeHtml(it.issueText)}" oninput="state.rooms.find(r=>r.id==='${room.id}').items.find(i=>i.id==='${it.id}').issueText=this.value; saveState();" placeholder="Descreva a avaria (ex.: riscos, mancha, furo)..." class="w-full px-3 py-2 rounded-xl bg-ice border border-skyapp/40 text-xs" />
+                  ` : ''}
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <div class="card p-3.5 space-y-2">
+            <div class="text-xs font-extrabold text-navy">+ Adicionar Item Extra</div>
+            <div class="flex gap-2">
+              <select id="extraItemSelect" class="flex-1 px-3 py-2 rounded-xl bg-ice border border-navy/10 text-xs font-semibold">
+                ${EXTRA_ITEMS.map(x => `<option value="${x}">${x}</option>`).join('')}
+              </select>
+              <button onclick="addExtraItem('${room.id}', document.getElementById('extraItemSelect').value)" class="px-3 py-2 rounded-xl bg-navy text-white text-xs font-bold">Adicionar</button>
+            </div>
+          </div>
+        ` : ''}
+      `;
+    }
+
+    /* =========================================================================
+       TELA 3: REVISÃO EDITÁVEL + LAUDO PDF COMPLETO (PADRÃO INOVARE)
+       ========================================================================= */
+    function renderStep3() {
+      const m = state.meta;
+      const totalAmb = state.rooms.length;
+      const totalItens = state.rooms.reduce((a, r) => a + r.items.length, 0);
+      const totalMidias = state.rooms.reduce((a, r) => a + r.items.reduce((b, it) => b + it.photos.length, 0), 0);
+      const totalAtencao = state.rooms.reduce((a, r) => a + r.items.filter(it => it.attention).length, 0);
+
+      document.getElementById('step3').innerHTML = `
+        <div class="card p-4 space-y-4">
+          <!-- CAPA / IDENTIFICAÇÃO -->
+          <div class="print-page space-y-3">
+            <div class="flex items-center justify-between border-b border-navy/15 pb-3">
+              <div>
+                <div class="font-brand font-black text-xl text-navy">IA Vistorias</div>
+                <div class="text-xs font-bold text-skyapp">${escapeHtml(m.cliente)}</div>
+              </div>
+              <div class="text-right text-[11px] text-navy/70">
+                <div class="font-extrabold text-navy">Vistoria ${escapeHtml(m.numero)}</div>
+                <div>${escapeHtml(m.tipo)} • ${escapeHtml(m.dataHora)}</div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 text-[11px] bg-ice rounded-xl p-3">
+              <div><strong>Imóvel:</strong> ${escapeHtml(m.identificacao || 'Não informado')}</div>
+              <div><strong>Vistoriador(a):</strong> ${escapeHtml(m.vistoriador || 'Não informado')}</div>
+              <div><strong>Modelo:</strong> ${escapeHtml(m.modelo)}</div>
+              <div><strong>Mobiliado:</strong> ${escapeHtml(m.mobiliado)}</div>
+            </div>
+
+            <!-- TERMOS DA VISTORIA COMPLETOS (LEI 8.245/91) -->
+            <div class="border-t border-b border-navy/15 py-3 space-y-2 text-[10px] text-navy/85 leading-relaxed">
+              <div class="text-xs font-extrabold uppercase tracking-wider text-navy">Termos da Vistoria — Lei nº 8.245/91</div>
+              <p><strong>OBJETIVO:</strong> Registrar fielmente o estado de conservação e funcionamento do imóvel na data da vistoria (Art. 22, inciso V e Art. 23, inciso III da Lei nº 8.245/91). As fotografias anexas integram este laudo como prova documental.</p>
+              <p><strong>TESTES ELÉTRICOS E HIDRÁULICOS:</strong> Realizados mediante verificação funcional básica. Na ausência de energia ou água, a análise limita-se à inspeção visual. É responsabilidade do locatário conferir previamente a voltagem das tomadas (110V ou 220V).</p>
+              <p><strong>PINTURA:</strong> Classificada como <em>Pintura nova</em> (recente, sem manchas ou marcas) ou <em>Pintura usada</em> (manchas, falhas, furos ou desgaste). A cor é estimada visualmente.</p>
+              <p><strong>ITENS NÃO VISTORIADOS:</strong> Coberturas de difícil acesso (telhados, caixas d'água, sótãos, shafts), áreas trancadas, superfícies ocultas por móveis e redes de gás/automação.</p>
+              <p><strong>OBSERVAÇÕES:</strong> ${m.obsFaxinado ? '☑' : '☐'} Imóvel faxinado &nbsp; ${m.obsHidraulico ? '☑' : '☐'} Sistema hidráulico funcionando &nbsp; ${m.obsEletrico ? '☑' : '☐'} Sistema elétrico funcionando &nbsp; ${m.obsPinturaNova ? '☑' : '☐'} Pintura nova</p>
+            </div>
+
+            <!-- RESUMO DA VISTORIA -->
+            <div class="space-y-2">
               <div class="text-xs font-extrabold uppercase tracking-wider text-navy">Resumo da Vistoria</div>
               <div class="grid grid-cols-4 gap-2 text-center">
                 <div class="bg-ice rounded-xl p-2"><div class="text-base font-black text-navy">${totalAmb}</div><div class="text-[9px] font-bold text-navy/65 uppercase">Ambientes</div></div>
@@ -207,28 +661,61 @@
               <table class="w-full text-[10px] border-collapse">
                 <thead>
                   <tr class="border-b border-navy/20 text-left text-navy/70">
-                    <th class="py-1 pr-2">#</th>
-                    <th class="py-1 pr-2">Ambiente</th>
-                    <th class="py-1 pr-2 text-center">Itens</th>
-                    <th class="py-1 pr-2 text-center">Fotos / Vídeos</th>
-                    <th class="py-1 text-center">Requer atenção</th>
+                    <th class="py-1">#</th><th class="py-1">Ambiente</th><th class="py-1 text-center">Itens</th><th class="py-1 text-center">Fotos/Vídeos</th><th class="py-1 text-center">Requer atenção</th>
                   </tr>
                 </thead>
                 <tbody>
-                  ${state.rooms.map((r, idx) => {
-                    const att = r.items.filter(it => it.issuesEnabled && it.issues.length > 0).length;
-                    return `
-                      <tr class="border-b border-navy/10">
-                        <td class="py-1 pr-2 font-bold text-navy/60">${idx + 1}</td>
-                        <td class="py-1 pr-2 font-bold text-navy">${escapeHtml(r.name)}</td>
-                        <td class="py-1 pr-2 text-center">${r.items.length}</td>
-                        <td class="py-1 pr-2 text-center font-semibold text-skyapp">${getRoomPhotoCount(r)}</td>
-                        <td class="py-1 text-center font-bold ${att > 0 ? 'text-navy' : 'text-navy/40'}">${att}</td>
-                      </tr>
-                    `;
+                  ${state.rooms.map((r, i) => {
+                    const mid = r.items.reduce((b, it) => b + it.photos.length, 0);
+                    const att = r.items.filter(it => it.attention).length;
+                    return `<tr class="border-b border-navy/10"><td class="py-1 font-bold">${i+1}</td><td class="py-1 font-bold">${escapeHtml(r.name)}</td><td class="py-1 text-center">${r.items.length}</td><td class="py-1 text-center text-skyapp font-bold">${mid}</td><td class="py-1 text-center font-bold">${att}</td></tr>`;
                   }).join('')}
                 </tbody>
               </table>
             </div>
-          `;
-        })()}
+          </div>
+
+          <!-- AMBIENTES E FOTOS INDIVIDUAIS (AVALIAÇÃO POR FOTO) -->
+          ${state.rooms.map((r, rIdx) => `
+            <div class="space-y-3 border-t border-navy/15 pt-3">
+              <div class="text-sm font-extrabold text-navy">${rIdx + 1}. ${escapeHtml(r.name)}</div>
+              ${r.items.map((it, iIdx) => {
+                const code = `${rIdx + 1}.${iIdx + 1}`;
+                return `
+                  <div class="avoid-break space-y-1.5 border-b border-navy/10 pb-2.5">
+                    <div class="text-xs font-bold text-navy">${code} ${escapeHtml(it.name)}</div>
+                    <div class="text-[11px] text-navy/80">${escapeHtml(it.state)}, na cor ${escapeHtml(it.color)}.</div>
+                    ${it.attention ? `<div class="text-[11px] font-bold text-navy bg-ice px-2.5 py-1 rounded-lg border-l-4 border-skyapp">Requer atenção: ${escapeHtml(it.issueText || 'Verificar foto')}</div>` : ''}
+                    ${it.photos.length ? `
+                      <div class="grid grid-cols-3 gap-2 pt-1">
+                        ${it.photos.map((p, pIdx) => `
+                          <div class="bg-ice rounded-lg overflow-hidden border border-navy/10">
+                            ${p.type === 'video'
+                              ? `<div class="h-24 flex items-center justify-center text-[10px] font-bold text-navy p-1 text-center">🎥 Vídeo<br/>${escapeHtml(p.name)}</div>`
+                              : `<img src="${p.dataUrl}" class="w-full h-24 object-cover" />`
+                            }
+                            <div class="text-[9px] font-bold text-navy px-1.5 py-1">Foto ${code}${it.photos.length > 1 ? '.' + (pIdx + 1) : ''} — ${escapeHtml(it.name)} • ${escapeHtml(r.name)}</div>
+                          </div>
+                        `).join('')}
+                      </div>
+                    ` : ''}
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `).join('')}
+
+          <!-- ÚLTIMA PÁGINA: GUIA DO CLIENTE (WHITE-LABEL) -->
+          <div class="avoid-break border-t-2 border-navy pt-4 space-y-2 text-[10px] text-navy/80">
+            <div class="text-xs font-extrabold uppercase tracking-wider text-navy">Guia do Cliente &amp; Contestação — ${escapeHtml(m.cliente)}</div>
+            <p>Caso identifique divergências entre este laudo e o estado atual do imóvel, a contestação deverá ser enviada dentro do prazo contratual, indicando os ambientes e itens conforme descritos acima, em um único chamado. Prazo de resposta: até 96 horas via e-mail.</p>
+          </div>
+        </div>
+      `;
+    }
+
+    // Inicializa
+    goStep(1);
+  </script>
+</body>
+</html>
