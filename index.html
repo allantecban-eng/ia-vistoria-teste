@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Teste IA Vistorias - Cozinha</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#1e3a8a" />
+  <style>
+    body { font-family: Arial, sans-serif; margin: 0; padding: 16px; background: #f3f4f6; color: #111827; }
+    h1 { font-size: 20px; margin: 0 0 8px; color: #1e3a8a; }
+    .card { background: #fff; border-radius: 10px; padding: 14px; margin-bottom: 14px; box-shadow: 0 1px 4px rgba(0,0,0,0.1); }
+    .status { font-size: 14px; font-weight: bold; padding: 8px; border-radius: 6px; background: #fef3c7; color: #92400e; }
+    .status.ok { background: #dcfce7; color: #166534; }
+    input[type="text"], input[type="file"] { width: 100%; box-sizing: border-box; margin: 8px 0; padding: 10px; font-size: 15px; }
+    button { width: 100%; padding: 12px; font-size: 15px; font-weight: bold; border: none; border-radius: 8px; background: #1e3a8a; color: #fff; cursor: pointer; margin-top: 8px; }
+    button.sec { background: #059669; }
+    button.copy { background: #374151; }
+    button:disabled { background: #9ca3af; }
+    img { max-width: 100%; border-radius: 8px; margin-top: 10px; display: none; }
+    .res-linha { margin: 6px 0; font-size: 14px; }
+    pre { background: #111827; color: #f9fafb; padding: 10px; border-radius: 8px; font-size: 12px; overflow-x: auto; white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+  <h1>IA Vistorias — Teste Cozinha (Offline)</h1>
+
+  <div class="card">
+    <div id="status" class="status">⏳ Carregando IA... (precisa de internet só na 1ª vez)</div>
+  </div>
+
+  <div class="card">
+    <label><strong>1. Nome do item da foto (ex.: 7.14 Pia):</strong></label>
+    <input type="text" id="itemNome" placeholder="Ex.: 7.14 Pia" />
+
+    <label><strong>2. Tirar foto ou escolher da galeria:</strong></label>
+    <input type="file" id="fotoInput" accept="image/*" disabled />
+    <img id="preview" alt="Prévia" />
+    <canvas id="canvas" style="display:none;"></canvas>
+  </div>
+
+  <div class="card" id="resultadoCard" style="display:none;">
+    <div class="res-linha"><strong>Qualidade:</strong> <span id="resQualidade"></span></div>
+    <div class="res-linha"><strong>Objetos achados:</strong> <span id="resObjetos"></span></div>
+    <div class="res-linha"><strong>Cor principal:</strong> <span id="resCor"></span></div>
+    <div class="res-linha"><strong>Descrição sugerida:</strong> <span id="resFrase"></span></div>
+    <div class="res-linha"><strong>Tempo:</strong> <span id="resTempo"></span></div>
+    <button class="sec" id="btnSalvar">Salvar na lista de testes</button>
+  </div>
+
+  <div class="card">
+    <strong>Resultados salvos (<span id="contador">0</span>):</strong>
+    <pre id="listaTexto">Nenhum teste salvo ainda.</pre>
+    <button class="copy" id="btnCopiar">Copiar lista para colar no chat</button>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.20.0/dist/tf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js"></script>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js');
+    }
+
+    const TRADUCAO = {
+      sink: 'pia', oven: 'fogão/forno', microwave: 'micro-ondas', refrigerator: 'geladeira',
+      chair: 'cadeira', 'dining table': 'mesa', bottle: 'garrafa', cup: 'copo/xícara',
+      bowl: 'tigela', toaster: 'torradeira', clock: 'relógio', potted plant: 'planta',
+      person: 'pessoa', tv: 'tela/visor', book: 'livro', scissors: 'tesoura'
+    };
+
+    let modelo = null;
+    let ultimoResultado = null;
+    let listaSalva = JSON.parse(localStorage.getItem('testes_cozinha') || '[]');
+
+    const statusEl = document.getElementById('status');
+    const fotoInput = document.getElementById('fotoInput');
+    const preview = document.getElementById('preview');
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+
+    function atualizarLista() {
+      document.getElementById('contador').textContent = listaSalva.length;
+      if (!listaSalva.length) {
+        document.getElementById('listaTexto').textContent = 'Nenhum teste salvo ainda.';
+        return;
+      }
+      document.getElementById('listaTexto').textContent = listaSalva.map((r, i) =>
+        `${i + 1}) Item: ${r.item} | Qualidade: ${r.qualidade} | Objetos: ${r.objetos} | Cor: ${r.cor} | Descrição: "${r.frase}" | Tempo: ${r.tempo}`
+      ).join('\n');
+    }
+    atualizarLista();
+
+    async function iniciar() {
+      try {
+        modelo = await cocoSsd.load({ base: 'lite_mobilenet_v2' });
+        statusEl.textContent = '✅ IA Pronta! Já pode ativar o Modo Avião e testar offline.';
+        statusEl.classList.add('ok');
+        fotoInput.disabled = false;
+      } catch (e) {
+        statusEl.textContent = '❌ Erro ao carregar IA. Abra com internet na 1ª vez.';
+      }
+    }
+    iniciar();
+
+    function analisarPixels(img) {
+      const w = 240, h = Math.round((img.height / img.width) * 240) || 240;
+      canvas.width = w; canvas.height = h;
+      ctx.drawImage(img, 0, 0, w, h);
+      const data = ctx.getImageData(0, 0, w, h).data;
+
+      let somaLuz = 0, rSoma = 0, gSoma = 0, bSoma = 0;
+      const cinza = new Float32Array(w * h);
+
+      for (let i = 0, p = 0; i < data.length; i += 4, p++) {
+        const r = data[i], g = data[i + 1], b = data[i + 2];
+        const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+        cinza[p] = lum;
+        somaLuz += lum;
+        rSoma += r; gSoma += g; bSoma += b;
+      }
+
+      const total = w * h;
+      const brilhoMedio = somaLuz / total;
+      const rM = rSoma / total, gM = gSoma / total, bM = bSoma / total;
+
+      // Nitidez (variância do Laplaciano simples)
+      let somaLap = 0, somaLap2 = 0, cont = 0;
+      for (let y = 1; y < h - 1; y++) {
+        for (let x = 1; x < w - 1; x++) {
+          const idx = y * w + x;
+          const lap = cinza[idx - w] + cinza[idx + w] + cinza[idx - 1] + cinza[idx + 1] - 4 * cinza[idx];
+          somaLap += lap; somaLap2 += lap * lap; cont++;
+        }
+      }
+      const mediaLap = somaLap / cont;
+      const variancia = (somaLap2 / cont) - (mediaLap * mediaLap);
+
+      const escura = brilhoMedio < 65;
+      const borrada = variancia < 70;
+      let qualidade = 'OK (nítida e clara)';
+      if (escura && borrada) qualidade = 'Escura e borrada';
+      else if (escura) qualidade = 'Escura';
+      else if (borrada) qualidade = 'Borrada';
+
+      // Estimativa simples de cor
+      let cor = 'bege';
+      const maxC = Math.max(rM, gM, bM), minC = Math.min(rM, gM, bM);
+      const sat = maxC - minC;
+      if (brilhoMedio > 175 && sat < 28) cor = 'branca';
+      else if (brilhoMedio < 55) cor = 'preta';
+      else if (sat < 22) cor = 'cinza';
+      else if (rM > gM && gM > bM && brilhoMedio < 145) cor = 'marrom';
+      else if (rM > gM && gM > bM) cor = 'bege';
+      else if (bM > rM && bM > gM) cor = 'azul';
+      else if (gM > rM && gM > bM) cor = 'verde';
+
+      return { qualidade, cor };
+    }
+
+    function montarFraseLaudo(contagem, cor, qualidade) {
+      if (qualidade !== 'OK (nítida e clara)') {
+        return `Foto ${qualidade.toLowerCase()}; recomenda-se refazer o registro. Superfície predominante na cor ${cor}.`;
+      }
+      if (contagem['pia']) return `Em bom estado, pia aparente, superfície predominante na cor ${cor}.`;
+      if (contagem['fogão/forno'] || contagem['micro-ondas'] || contagem['geladeira']) {
+        return `Em bom estado aparente, eletrodoméstico visível, na cor ${cor}.`;
+      }
+      if (cor === 'marrom') return `Em bom estado aparente, em madeira/mdf, na cor marrom.`;
+      if (cor === 'branca') return `Pintura usada, em alvenaria ou revestimento, na cor branca.`;
+      return `Em bom estado aparente, revestimento/superfície na cor ${cor}.`;
+    }
+
+    fotoInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      preview.src = url;
+      preview.style.display = 'block';
+
+      preview.onload = async () => {
+        const t0 = performance.now();
+        const { qualidade, cor } = analisarPixels(preview);
+        const preds = await modelo.detect(preview);
+
+        const contagem = {};
+        preds.filter(p => p.score >= 0.4).forEach(p => {
+          const nome = TRADUCAO[p.class] || p.class;
+          contagem[nome] = (contagem[nome] || 0) + 1;
+        });
+
+        const objTexto = Object.keys(contagem).length
+          ? Object.entries(contagem).map(([k, v]) => `${k} (${v})`).join(', ')
+          : 'nenhum objeto reconhecido';
+
+        const frase = montarFraseLaudo(contagem, cor, qualidade);
+        const tempo = ((performance.now() - t0) / 1000).toFixed(2) + 's';
+
+        document.getElementById('resQualidade').textContent = qualidade;
+        document.getElementById('resObjetos').textContent = objTexto;
+        document.getElementById('resCor').textContent = cor;
+        document.getElementById('resFrase').textContent = frase;
+        document.getElementById('resTempo').textContent = tempo;
+        document.getElementById('resultadoCard').style.display = 'block';
+
+        ultimoResultado = {
+          item: document.getElementById('itemNome').value.trim() || 'Sem nome',
+          qualidade, objetos: objTexto, cor, frase, tempo
+        };
+      };
+    });
+
+    document.getElementById('btnSalvar').addEventListener('click', () => {
+      if (!ultimoResultado) return;
+      ultimoResultado.item = document.getElementById('itemNome').value.trim() || 'Sem nome';
+      listaSalva.push(ultimoResultado);
+      localStorage.setItem('testes_cozinha', JSON.stringify(listaSalva));
+      atualizarLista();
+      alert('Salvo na lista!');
+    });
+
+    document.getElementById('btnCopiar').addEventListener('click', async () => {
+      await navigator.clipboard.writeText(document.getElementById('listaTexto').textContent);
+      alert('Lista copiada! Agora pode colar no chat.');
+    });
+  </script>
+</body>
+</html>
