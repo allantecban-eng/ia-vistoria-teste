@@ -2,215 +2,2340 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Teste IA Vistorias - Cozinha v2</title>
-  <link rel="manifest" href="manifest.json" />
-  <meta name="theme-color" content="#1e3a8a" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#153252" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>IA Vistorias — App Mobile de Vistoria</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Nunito -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Nunito:wght@800;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            navy: '#153252',
+            skyapp: '#0284C7',
+            ice: '#F1F5F9',
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            brand: ['Nunito', 'Inter', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
   <style>
-    body { font-family: Arial, sans-serif; margin: 0; padding: 16px; background: #f3f4f6; color: #111827; }
-    h1 { font-size: 20px; margin: 0 0 8px; color: #1e3a8a; }
-    .card { background: #fff; border-radius: 10px; padding: 14px; margin-bottom: 14px; box-shadow: 0 1px 4px rgba(0,0,0,0.1); }
-    .status { font-size: 14px; font-weight: bold; padding: 8px; border-radius: 6px; background: #fef3c7; color: #92400e; }
-    .status.ok { background: #dcfce7; color: #166534; }
-    .status.erro { background: #fee2e2; color: #991b1b; }
-    input[type="text"] { width: 100%; box-sizing: border-box; margin: 8px 0; padding: 10px; font-size: 15px; border: 1px solid #d1d5db; border-radius: 6px; }
-    .botoes-foto { display: flex; gap: 10px; margin-top: 8px; }
-    .btn-label { flex: 1; text-align: center; padding: 14px 10px; font-size: 15px; font-weight: bold; border-radius: 8px; background: #1e3a8a; color: #fff; cursor: pointer; }
-    .btn-label.galeria { background: #4b5563; }
-    button { width: 100%; padding: 12px; font-size: 15px; font-weight: bold; border: none; border-radius: 8px; background: #059669; color: #fff; cursor: pointer; margin-top: 8px; }
-    button.copy { background: #374151; }
-    img { max-width: 100%; border-radius: 8px; margin-top: 10px; display: none; }
-    .res-linha { margin: 6px 0; font-size: 14px; }
-    pre { background: #111827; color: #f9fafb; padding: 10px; border-radius: 8px; font-size: 12px; overflow-x: auto; white-space: pre-wrap; }
+    /* Paleta estrita de 4 cores mobile: #153252 (Navy), #0284C7 (Sky), #FFFFFF (White), #F1F5F9 (Ice) */
+    :root {
+      --navy: #153252;
+      --sky: #0284C7;
+      --white: #FFFFFF;
+      --ice: #F1F5F9;
+    }
+
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: var(--ice);
+      color: var(--navy);
+      font-family: 'Inter', system-ui, sans-serif;
+      overscroll-behavior-y: none;
+    }
+
+    .card {
+      background-color: var(--white);
+      border-radius: 16px;
+      box-shadow: 0 2px 10px rgba(21, 50, 82, 0.06);
+      border: 1px solid rgba(21, 50, 82, 0.08);
+    }
+
+    .chip {
+      transition: all 0.14s ease;
+      border: 1.5px solid rgba(21, 50, 82, 0.18);
+      background-color: var(--white);
+      color: var(--navy);
+      user-select: none;
+    }
+
+    .chip.active {
+      background-color: var(--sky);
+      border-color: var(--sky);
+      color: var(--white);
+      font-weight: 700;
+    }
+
+    .chip-navy.active {
+      background-color: var(--navy);
+      border-color: var(--navy);
+      color: var(--white);
+      font-weight: 700;
+    }
+
+    .input-clean {
+      width: 100%;
+      background-color: var(--ice);
+      border: 1.5px solid rgba(21, 50, 82, 0.14);
+      border-radius: 12px;
+      padding: 10px 12px;
+      color: var(--navy);
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .input-clean:focus {
+      border-color: var(--sky);
+      background-color: var(--white);
+    }
+
+    .stamp-badge {
+      position: absolute;
+      top: 6px;
+      left: 6px;
+      background-color: rgba(255, 255, 255, 0.94);
+      color: var(--navy);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 6px;
+      letter-spacing: 0.02em;
+      box-shadow: 0 1px 4px rgba(21, 50, 82, 0.22);
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(21, 50, 82, 0.2);
+      border-radius: 99px;
+    }
+
+    @media print {
+      body {
+        background: #FFFFFF !important;
+        color: #153252 !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      #laudoPrintArea {
+        box-shadow: none !important;
+        border: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      .avoid-break {
+        break-inside: avoid;
+      }
+    }
   </style>
 </head>
-<body>
-  <h1>IA Vistorias — Cozinha (v2)</h1>
+<body class="min-h-screen pb-28">
 
-  <div class="card">
-    <div id="status" class="status">⏳ Carregando IA de objetos... (você já pode tirar foto!)</div>
-  </div>
+  <!-- ===================== CABEÇALHO FIXO ===================== -->
+  <header class="no-print sticky top-0 z-30 bg-white border-b border-navy/10 shadow-sm">
+    <div class="max-w-2xl mx-auto px-4 py-2.5 flex items-center justify-between gap-2">
+      <!-- Logo SVG IA Vistorias -->
+      <div class="flex items-center gap-2.5 cursor-pointer" onclick="goStep(1)">
+        <svg width="42" height="34" viewBox="0 0 120 96" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Logo IA Vistorias">
+          <path d="M28 78C15.8 78 6 68.5 6 56.8C6 46.8 13.2 38.4 22.8 36.2C24.8 24.4 35.1 15.5 47.5 15.5C50.9 15.5 54.1 16.2 57.1 17.4C62.2 10.5 70.4 6 79.7 6C95.2 6 107.8 18.5 107.8 34C107.8 35.4 107.7 36.8 107.5 38.1C113.7 41.4 118 47.9 118 55.4C118 67.9 107.9 78 95.4 78H28Z" fill="#E0F2FE" stroke="#153252" stroke-width="5.5" stroke-linejoin="round"/>
+          <path d="M16 62C19 70 25 74 34 74H93C103 74 112 67 113 56C108 64 100 67 90 67H34C25 67 20 65 16 62Z" fill="#BAE6FD"/>
+          <path d="M67 18C73 14 82 13 89 17" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round"/>
+          <circle cx="48" cy="48" r="4.8" fill="#153252"/>
+          <circle cx="46.5" cy="46.3" r="1.6" fill="#FFFFFF"/>
+          <circle cx="74" cy="48" r="4.8" fill="#153252"/>
+          <circle cx="72.5" cy="46.3" r="1.6" fill="#FFFFFF"/>
+          <ellipse cx="37" cy="55" rx="4.5" ry="2.6" fill="#0284C7" fill-opacity="0.22"/>
+          <ellipse cx="85" cy="55" rx="4.5" ry="2.6" fill="#0284C7" fill-opacity="0.22"/>
+          <path d="M53 55C55.5 61.5 66.5 61.5 69 55" stroke="#153252" stroke-width="4.2" stroke-linecap="round"/>
+        </svg>
+        <div class="leading-tight">
+          <div class="font-brand font-black text-lg tracking-tight text-navy">IA Vistorias</div>
+          <div class="text-[11px] font-medium text-navy/65 flex items-center gap-1.5">
+            <span id="aiDot" class="inline-block w-2 h-2 rounded-full bg-skyapp"></span>
+            <span id="aiStatusText">IA Offline (Camada 1 ativa)</span>
+          </div>
+        </div>
+      </div>
 
-  <div class="card">
-    <label><strong>1. Nome do item (ex.: 7.14 Pia):</strong></label>
-    <input type="text" id="itemNome" placeholder="Ex.: 7.14 Pia" />
-
-    <label><strong>2. Capturar foto:</strong></label>
-    <div class="botoes-foto">
-      <label class="btn-label" for="cameraInput">📷 Tirar Foto</label>
-      <label class="btn-label galeria" for="galeriaInput">🖼️ Galeria</label>
+      <!-- Ações rápidas do topo -->
+      <div class="flex items-center gap-1.5">
+        <button onclick="resetAllConfirm()" title="Nova vistoria" class="p-2 rounded-xl text-navy/75 hover:bg-ice active:scale-95 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+        </button>
+      </div>
     </div>
-    <input type="file" id="cameraInput" accept="image/*" capture="environment" style="display:none;" />
-    <input type="file" id="galeriaInput" accept="image/*" style="display:none;" />
 
-    <img id="preview" alt="Prévia" />
-    <canvas id="canvas" style="display:none;"></canvas>
+    <!-- Barra de Navegação das 4 Telas -->
+    <div class="max-w-2xl mx-auto px-3 pb-2.5">
+      <div class="grid grid-cols-4 gap-1.5 bg-ice p-1 rounded-xl">
+        <button id="navStep1" onclick="goStep(1)" class="step-tab py-1.5 px-1 rounded-lg text-xs font-semibold text-center transition">1. Capa</button>
+        <button id="navStep2" onclick="goStep(2)" class="step-tab py-1.5 px-1 rounded-lg text-xs font-semibold text-center transition">2. Ambientes</button>
+        <button id="navStep3" onclick="goStep(3)" class="step-tab py-1.5 px-1 rounded-lg text-xs font-semibold text-center transition">3. Cômodo</button>
+        <button id="navStep4" onclick="goStep(4)" class="step-tab py-1.5 px-1 rounded-lg text-xs font-semibold text-center transition">4. Finalizar</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================== CONTEÚDO PRINCIPAL ===================== -->
+  <main class="max-w-2xl mx-auto px-4 pt-4 space-y-4">
+
+    <!-- ==================== TELA 1: CAPA, MOTOR IA & TERMOS LEGAIS ==================== -->
+    <section id="step1" class="space-y-4">
+      <!-- Boas-vindas + Carregar Exemplo -->
+      <div class="card p-4 flex items-center justify-between gap-3">
+        <div>
+          <h1 class="text-base font-bold text-navy">Capa da Vistoria</h1>
+          <p class="text-xs text-navy/65 mt-0.5">Pronto para uso 100% offline no celular.</p>
+        </div>
+        <button onclick="loadSampleInspection()" class="shrink-0 text-xs font-bold text-skyapp bg-ice hover:bg-skyapp/10 px-3 py-2 rounded-xl border border-skyapp/30 active:scale-95 transition">
+          Carregar Exemplo
+        </button>
+      </div>
+
+      <!-- Painel do Motor de IA Offline (Camada 1 + Camada 2 ONNX) -->
+      <div class="card p-4 space-y-3 border border-skyapp/30">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-bold text-navy flex items-center gap-2">
+              <span class="w-1.5 h-4 rounded-full bg-skyapp inline-block"></span>
+              Motor IA Offline (Camada 1 + YOLO11n ONNX)
+            </h2>
+            <p id="onnxCardDesc" class="text-[11px] text-navy/70 mt-0.5">
+              <strong>Camada 1 ativa:</strong> nitidez, cor calibrada e alerta local de manchas em parede/teto. Carregue seu <strong>best.onnx</strong> quando sair do Colab.
+            </p>
+          </div>
+          <span id="onnxBadge" class="shrink-0 text-[10px] font-bold px-2 py-1 rounded-lg bg-ice text-navy">Camada 1</span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <label class="cursor-pointer bg-navy text-white text-xs font-bold px-3.5 py-2 rounded-xl active:scale-95 transition flex items-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+            Carregar best.onnx
+            <input id="onnxFileInput" type="file" accept=".onnx" class="hidden" onchange="handleOnnxFileUpload(event)" />
+          </label>
+          <button id="btnRemoveOnnx" onclick="clearCachedOnnxModel()" class="hidden text-xs font-semibold text-navy/75 bg-ice px-3 py-2 rounded-xl border border-navy/15 active:scale-95 transition">
+            Remover modelo
+          </button>
+          <div class="flex items-center gap-2 ml-auto text-[11px] font-semibold text-navy/75">
+            <label for="onnxConfRange">Confiança:</label>
+            <input id="onnxConfRange" type="range" min="20" max="80" value="35" class="w-20 accent-skyapp" oninput="updateOnnxConfidence(this.value)" />
+            <span id="onnxConfValue" class="w-8 text-right font-bold text-navy">35%</span>
+          </div>
+        </div>
+
+        <div class="bg-ice rounded-xl p-2.5 text-[10px] text-navy/75 leading-relaxed">
+          <strong>8 classes YOLO MVP:</strong> mancha/sujeira, furo em parede, descascamento/trinca, rodapé OK, rodapé com avaria, risco em madeira, tomada OK e tomada sem espelho. Tudo sempre editável para nunca travar o vistoriador.
+        </div>
+      </div>
+
+      <!-- Identificação -->
+      <div class="card p-4 space-y-3">
+        <h2 class="text-sm font-bold text-navy flex items-center gap-2">
+          <span class="w-1.5 h-4 rounded-full bg-skyapp inline-block"></span>
+          Identificação da Vistoria
+        </h2>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-navy/75 mb-1">Número</label>
+            <input id="metaNumero" type="text" class="input-clean" placeholder="#21117" oninput="saveMeta()" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-navy/75 mb-1">Tipo</label>
+            <div class="grid grid-cols-2 gap-1.5">
+              <button id="btnTipoEntrada" onclick="setTipoVistoria('Entrada')" class="chip py-2 rounded-xl text-xs font-semibold">Entrada</button>
+              <button id="btnTipoSaida" onclick="setTipoVistoria('Saída')" class="chip py-2 rounded-xl text-xs font-semibold">Saída</button>
+            </div>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-navy/75 mb-1">Identificação / Imóvel</label>
+          <input id="metaIdentificacao" type="text" class="input-clean" placeholder="Ex.: Apto 42 — Ed. Parque Valinhos" oninput="saveMeta()" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-navy/75 mb-1">Vistoriador(a)</label>
+            <input id="metaVistoriador" type="text" class="input-clean" placeholder="Nome do vistoriador" oninput="saveMeta()" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-navy/75 mb-1">Imobiliária / Empresa</label>
+            <input id="metaImobiliaria" type="text" class="input-clean" placeholder="Ex.: IA Vistorias Imob" oninput="saveMeta()" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-navy/75 mb-1">Data e Hora</label>
+          <input id="metaDataHora" type="text" class="input-clean" oninput="saveMeta()" />
+        </div>
+      </div>
+
+      <!-- Foto da Frente da Casa (Fachada) -->
+      <div class="card p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-sm font-bold text-navy flex items-center gap-2">
+            <span class="w-1.5 h-4 rounded-full bg-skyapp inline-block"></span>
+            Frente da Casa (Fachada)
+          </h2>
+          <label class="cursor-pointer bg-skyapp text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow-sm active:scale-95 transition flex items-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+            Fotografar
+            <input type="file" accept="image/*" capture="environment" class="hidden" onchange="handleFacadePhoto(event)" />
+          </label>
+        </div>
+        <div id="facadePreviewBox" class="bg-ice rounded-xl p-4 text-center border border-dashed border-navy/20">
+          <p class="text-xs text-navy/60">Nenhuma foto da fachada enviada ainda.</p>
+        </div>
+      </div>
+
+      <!-- Checklist Geral -->
+      <div class="card p-4 space-y-3">
+        <h2 class="text-sm font-bold text-navy flex items-center gap-2">
+          <span class="w-1.5 h-4 rounded-full bg-skyapp inline-block"></span>
+          Checklist Geral do Imóvel
+        </h2>
+        <div>
+          <label class="block text-xs font-semibold text-navy/75 mb-1.5">Condição de Limpeza</label>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="setChecklistLimpeza('Imóvel faxinado')" data-limp="Imóvel faxinado" class="chip limp-chip px-3 py-2 rounded-xl text-xs">Imóvel faxinado</button>
+            <button onclick="setChecklistLimpeza('Imóvel empoeirado')" data-limp="Imóvel empoeirado" class="chip limp-chip px-3 py-2 rounded-xl text-xs">Imóvel empoeirado</button>
+            <button onclick="setChecklistLimpeza('Imóvel sem faxina (sujo)')" data-limp="Imóvel sem faxina (sujo)" class="chip limp-chip px-3 py-2 rounded-xl text-xs">Imóvel sem faxina (sujo)</button>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-navy/75 mb-1.5">Sistemas e Pintura</label>
+          <div class="flex flex-wrap gap-2">
+            <button id="chkHidraulico" onclick="toggleChecklistFlag('hidraulico')" class="chip px-3 py-2 rounded-xl text-xs">Sistema hidráulico funcionando</button>
+            <button id="chkEletrico" onclick="toggleChecklistFlag('eletrico')" class="chip px-3 py-2 rounded-xl text-xs">Sistema elétrico funcionando</button>
+            <button id="chkPinturaNova" onclick="toggleChecklistFlag('pinturaNova')" class="chip px-3 py-2 rounded-xl text-xs">Pintura nova</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Acordeão Termos Legais (Lei nº 8.245/91) -->
+      <div class="card overflow-hidden">
+        <button onclick="toggleLegalAccordion()" class="w-full p-4 flex items-center justify-between text-left">
+          <div class="flex items-center gap-2">
+            <span class="w-1.5 h-4 rounded-full bg-navy inline-block"></span>
+            <div>
+              <div class="text-sm font-bold text-navy">Termos Legais e Critérios do Laudo</div>
+              <div class="text-[11px] text-navy/60">Lei nº 8.245/91 — incluído automaticamente no laudo final</div>
+            </div>
+          </div>
+          <svg id="legalChevron" class="w-5 h-5 text-navy/70 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+        </button>
+        <div id="legalContent" class="hidden px-4 pb-4 pt-1 border-t border-navy/10 text-xs text-navy/80 space-y-2.5 leading-relaxed">
+          <p><strong>OBJETIVO DA VISTORIA:</strong> O presente Laudo de Vistoria tem como finalidade registrar fielmente o estado de conservação e funcionamento do imóvel na data da sua realização, conforme disposto no Art. 22, inciso V e Art. 23, inciso III da Lei nº 8.245/91 (Lei do Inquilinato). As fotografias anexas integram o laudo como prova documental.</p>
+          <p><strong>TESTES ELÉTRICOS E HIDRÁULICOS:</strong> A verificação é realizada mediante testes funcionais básicos. Na ausência de energia elétrica e/ou água no momento da vistoria, a avaliação limita-se à inspeção visual. <strong>Voltagem:</strong> É de responsabilidade do locatário verificar previamente a voltagem das tomadas (110V ou 220V) antes de conectar equipamentos.</p>
+          <p><strong>PINTURA:</strong> Itens com tinta (paredes, tetos, rodapés, portas) são avaliados quanto à condição da pintura: <em>Pintura nova</em> (aplicação recente, sem manchas ou marcas) ou <em>Pintura usada</em> (manchas, falhas, furos ou desgaste). A cor é estimada visualmente.</p>
+          <p><strong>ITENS NÃO VISTORIADOS:</strong> Coberturas de difícil acesso (telhados, caixas d'água, sótãos, shafts); áreas trancadas; superfícies ocultas por móveis; redes de gás ou automação; dispositivos dependentes de fatores externos (interfones, sensores, timers).</p>
+          <p><strong>CRITÉRIOS DE ESTADO:</strong> <em>Bom estado</em> (adequado ao uso, sem danos relevantes); <em>Regular estado</em> (funcional, com desgaste natural/estético evidente); <em>Mau estado</em> (defeitos ou danos que prejudicam o uso, exigindo reparo).</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TELA 2: LISTA DE AMBIENTES ==================== -->
+    <section id="step2" class="hidden space-y-4">
+      <div class="card p-4 flex items-center justify-between gap-3">
+        <div>
+          <h1 class="text-base font-bold text-navy">Ambientes do Imóvel</h1>
+          <p id="roomsSummarySubtitle" class="text-xs text-navy/65 mt-0.5">Adicione os cômodos para iniciar.</p>
+        </div>
+        <button onclick="openRoomPicker()" class="shrink-0 bg-skyapp text-white text-xs font-bold px-3.5 py-2.5 rounded-xl shadow-sm active:scale-95 transition flex items-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+          Ambiente
+        </button>
+      </div>
+
+      <div id="roomsList" class="space-y-3"></div>
+    </section>
+
+    <!-- ==================== TELA 3: VISTORIA DO CÔMODO ==================== -->
+    <section id="step3" class="hidden space-y-4">
+      <!-- Cabeçalho do Cômodo Ativo -->
+      <div class="card p-4 space-y-3">
+        <div class="flex items-start justify-between gap-2">
+          <div class="flex-1">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-skyapp">Ambiente em vistoria</div>
+            <input id="activeRoomNameInput" type="text" class="text-lg font-bold text-navy bg-transparent border-b border-transparent focus:border-skyapp outline-none w-full py-0.5" oninput="renameActiveRoom(this.value)" />
+          </div>
+          <div class="text-right shrink-0">
+            <span id="roomPhotoCounter" class="inline-block bg-ice text-navy text-xs font-bold px-2.5 py-1 rounded-lg border border-navy/10">0 / 50 fotos</span>
+          </div>
+        </div>
+
+        <!-- Captura Rápida Guiada (1-4 Parede, 5 Teto, 6 Piso, 7-50 Detalhes) -->
+        <div class="bg-ice rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 border border-navy/10">
+          <div>
+            <div class="text-xs font-bold text-navy">Captura Rápida Guiada (Sequência Automática)</div>
+            <div id="guidedHintText" class="text-[11px] text-navy/70 mt-0.5">Fotos 1–4: Parede • Foto 5: Teto • Foto 6: Piso/Rodapé • 7–50: Detalhes</div>
+          </div>
+          <label class="cursor-pointer shrink-0 bg-navy text-white text-xs font-bold px-3.5 py-2.5 rounded-xl text-center active:scale-95 transition flex items-center justify-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+            Foto Guiada (<span id="nextGuidedSlotLabel">1</span>/50)
+            <input type="file" accept="image/*" capture="environment" multiple class="hidden" onchange="handleGuidedPhotos(event)" />
+          </label>
+        </div>
+      </div>
+
+      <!-- Lista dos Itens do Cômodo -->
+      <div id="roomItemsList" class="space-y-3"></div>
+
+      <!-- Botão Adicionar Item Extra -->
+      <button onclick="openExtraItemPicker()" class="w-full card p-3.5 text-sm font-bold text-skyapp flex items-center justify-center gap-2 border-dashed border-2 border-skyapp/40 active:scale-[0.99] transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+        Adicionar Item Extra (Armário, Ventilador, Ar-cond., Chuveiro...)
+      </button>
+    </section>
+
+    <!-- ==================== TELA 4: FINALIZAR, REVISÃO, GPS & LAUDO ==================== -->
+    <section id="step4" class="hidden space-y-5">
+      <!-- Bloco A: Revisão Foto a Foto -->
+      <div class="no-print space-y-3">
+        <div class="card p-4 flex items-center justify-between gap-2">
+          <div>
+            <h1 class="text-base font-bold text-navy">A) Revisão Foto a Foto</h1>
+            <p class="text-xs text-navy/65 mt-0.5">Confirme ou ajuste a cor, estado e avarias de cada foto.</p>
+          </div>
+          <span id="reviewConfirmedCount" class="text-xs font-bold bg-ice text-navy px-2.5 py-1 rounded-lg border border-navy/10">0 / 0</span>
+        </div>
+        <div id="photoReviewList" class="space-y-3"></div>
+      </div>
+
+      <!-- Bloco B: Plugin de Localização Híbrido -->
+      <div class="no-print card p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-bold text-navy flex items-center gap-2">
+            <span class="w-1.5 h-4 rounded-full bg-skyapp inline-block"></span>
+            B) Localização da Vistoria
+          </h2>
+          <span id="locStatusPill" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-ice text-navy">Pendente</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <button onclick="validateGPSLocation()" class="bg-skyapp text-white text-xs font-bold py-2.5 px-3 rounded-xl shadow-sm active:scale-95 transition flex items-center justify-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+            Validar via GPS (Online)
+          </button>
+          <button id="btnSkipGPS" onclick="toggleOfflineLocation()" class="chip py-2.5 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5">
+            Não validar (Modo Offline)
+          </button>
+        </div>
+
+        <div class="space-y-2">
+          <div>
+            <label class="block text-xs font-semibold text-navy/75 mb-1">Endereço / Local da Vistoria</label>
+            <input id="locAddressInput" type="text" class="input-clean" placeholder="Rua, número, bairro, cidade — UF" oninput="saveLocationManual()" />
+          </div>
+          <div id="locCoordsDisplay" class="text-[11px] text-navy/65"></div>
+        </div>
+      </div>
+
+      <!-- Bloco C: Laudo Completo -->
+      <div class="space-y-3">
+        <div class="no-print card p-4 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-bold text-navy">C) Laudo Completo (Padrão Inovare)</h2>
+            <p class="text-xs text-navy/65">Pronto para copiar ou salvar em PDF.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="copyReportText()" class="bg-ice text-navy border border-navy/20 text-xs font-bold px-3.5 py-2 rounded-xl active:scale-95 transition">
+              Copiar Texto
+            </button>
+            <button onclick="window.print()" class="bg-navy text-white text-xs font-bold px-3.5 py-2 rounded-xl active:scale-95 transition">
+              Imprimir / PDF
+            </button>
+          </div>
+        </div>
+
+        <div id="laudoPrintArea" class="card p-5 space-y-5 text-navy"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===================== BARRA INFERIOR FIXA (THUMB-ZONE) ===================== -->
+  <nav class="no-print fixed bottom-0 left-0 right-0 z-30 bg-white border-t border-navy/10 shadow-[0_-4px_16px_rgba(21,50,82,0.08)]">
+    <div id="bottomBarContent" class="max-w-2xl mx-auto px-4 py-3 flex items-center justify-between gap-3"></div>
+  </nav>
+
+  <!-- ===================== MODAL: SELETOR ROLÁVEL DE AMBIENTES ===================== -->
+  <div id="roomPickerModal" class="no-print hidden fixed inset-0 z-50 bg-navy/50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-2xl max-h-[85vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="p-4 border-b border-navy/10 flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold text-navy">Adicionar Ambiente</h3>
+          <p class="text-xs text-navy/60">Toque para incluir na vistoria</p>
+        </div>
+        <button onclick="closeRoomPicker()" class="px-3 py-1.5 rounded-xl bg-ice text-navy font-bold text-xs">Fechar</button>
+      </div>
+      <div id="roomPickerBody" class="p-4 overflow-y-auto space-y-4"></div>
+      <div class="p-4 border-t border-navy/10 bg-ice flex gap-2">
+        <input id="customRoomName" type="text" class="input-clean bg-white" placeholder="Outro ambiente (digitar nome)..." />
+        <button onclick="addCustomRoom()" class="shrink-0 bg-skyapp text-white text-xs font-bold px-4 py-2 rounded-xl">Adicionar</button>
+      </div>
+    </div>
   </div>
 
-  <div class="card" id="resultadoCard" style="display:none;">
-    <div class="res-linha"><strong>Qualidade:</strong> <span id="resQualidade"></span></div>
-    <div class="res-linha"><strong>Objetos achados:</strong> <span id="resObjetos"></span></div>
-    <div class="res-linha"><strong>Cor principal:</strong> <span id="resCor"></span></div>
-    <div class="res-linha"><strong>Descrição sugerida:</strong> <span id="resFrase"></span></div>
-    <div class="res-linha"><strong>Tempo:</strong> <span id="resTempo"></span></div>
-    <button id="btnSalvar">Salvar na lista de testes</button>
+  <!-- ===================== MODAL: ITEM EXTRA ===================== -->
+  <div id="extraItemModal" class="no-print hidden fixed inset-0 z-50 bg-navy/50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-2xl max-h-[82vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="p-4 border-b border-navy/10 flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold text-navy">Adicionar Item Extra</h3>
+          <p class="text-xs text-navy/60">Itens com campos específicos de vistoria</p>
+        </div>
+        <button onclick="closeExtraItemPicker()" class="px-3 py-1.5 rounded-xl bg-ice text-navy font-bold text-xs">Fechar</button>
+      </div>
+      <div id="extraItemBody" class="p-4 overflow-y-auto grid grid-cols-2 gap-2"></div>
+      <div class="p-4 border-t border-navy/10 bg-ice flex gap-2">
+        <input id="customExtraItemName" type="text" class="input-clean bg-white" placeholder="Item personalizado..." />
+        <button onclick="addCustomExtraItem()" class="shrink-0 bg-skyapp text-white text-xs font-bold px-4 py-2 rounded-xl">Adicionar</button>
+      </div>
+    </div>
   </div>
 
-  <div class="card">
-    <strong>Resultados salvos (<span id="contador">0</span>):</strong>
-    <pre id="listaTexto">Nenhum teste salvo ainda.</pre>
-    <button class="copy" id="btnCopiar">Copiar lista para colar no chat</button>
+  <!-- ===================== TOAST & MODAL DE CONFIRMAÇÃO ===================== -->
+  <div id="toastBox" class="no-print hidden fixed top-20 left-1/2 -translate-x-1/2 z-50 bg-navy text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-lg max-w-xs text-center"></div>
+
+  <div id="confirmModal" class="no-print hidden fixed inset-0 z-50 bg-navy/50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 space-y-4 shadow-xl">
+      <h3 id="confirmTitle" class="text-base font-bold text-navy">Confirmar ação</h3>
+      <p id="confirmMessage" class="text-xs text-navy/75 leading-relaxed"></p>
+      <div class="flex justify-end gap-2">
+        <button onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl bg-ice text-navy text-xs font-bold">Cancelar</button>
+        <button id="confirmOkBtn" class="px-4 py-2 rounded-xl bg-skyapp text-white text-xs font-bold">Confirmar</button>
+      </div>
+    </div>
   </div>
 
-  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.20.0/dist/tf.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js"></script>
+  <!-- Canvas oculto para IA local (nitidez, cor e detector de manchas) -->
+  <canvas id="aiCanvas" class="hidden"></canvas>
 
   <script>
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('sw.js');
-    }
+    /* =========================================================================
+       1. CONSTANTES & ESTADO GLOBAL — IA VISTORIAS
+       ========================================================================= */
+    const STORAGE_KEY = 'ia_vistorias_mobile_v3';
+    const MAX_PHOTOS_PER_ROOM = 50;
+    const ONNX_DB_NAME = 'ia_vistorias_onnx_db';
+    const ONNX_STORE_NAME = 'models';
+    const ONNX_MODEL_KEY = 'yolo_mvp_best_onnx';
 
-    const TRADUCAO = {
-      sink: 'pia', oven: 'fogão/forno', microwave: 'micro-ondas', refrigerator: 'geladeira',
-      chair: 'cadeira', 'dining table': 'mesa', bottle: 'garrafa', cup: 'copo/xícara',
-      bowl: 'tigela', toaster: 'torradeira', clock: 'relógio', 'potted plant': 'planta',
-      person: 'pessoa', tv: 'tela/visor', book: 'livro', scissors: 'tesoura'
-    };
+    let onnxSession = null;
+    let onnxModelName = '';
+    let onnxLoading = false;
+    let onnxConfidenceThreshold = 0.35;
+    let currentStep = 1;
+    let activeRoomId = null;
+    let expandedItemIds = new Set();
+    let toastTimer = null;
 
-    let modelo = null;
-    let ultimoResultado = null;
-    let listaSalva = JSON.parse(localStorage.getItem('testes_cozinha') || '[]');
-
-    const statusEl = document.getElementById('status');
-    const preview = document.getElementById('preview');
-    const canvas = document.getElementById('canvas');
-    const ctx = canvas.getContext('2d', { willReadFrequently: true });
-
-    function atualizarLista() {
-      document.getElementById('contador').textContent = listaSalva.length;
-      document.getElementById('listaTexto').textContent = listaSalva.length
-        ? listaSalva.map((r, i) => `${i + 1}) Item: ${r.item} | Qualidade: ${r.qualidade} | Objetos: ${r.objetos} | Cor: ${r.cor} | Descrição: "${r.frase}" | Tempo: ${r.tempo}`).join('\n')
-        : 'Nenhum teste salvo ainda.';
-    }
-    atualizarLista();
-
-    (async () => {
-      try {
-        if (typeof cocoSsd === 'undefined') throw new Error('Biblioteca não baixou (verifique internet na 1ª vez)');
-        modelo = await cocoSsd.load({ base: 'lite_mobilenet_v2' });
-        statusEl.textContent = '✅ IA Pronta! Já pode ativar o Modo Avião e testar offline.';
-        statusEl.className = 'status ok';
-      } catch (e) {
-        statusEl.textContent = '⚠️ IA de objetos não carregou (' + e.message + '). Qualidade e cor funcionam normal.';
-        statusEl.className = 'status erro';
+    // Lista completa de ambientes com categorias (para rolagem)
+    const ROOM_CATEGORIES = [
+      {
+        title: 'Áreas Íntimas',
+        rooms: ['Dormitório', 'Dormitório (Suíte)', 'Closet', 'WC Social', 'WC Suíte', 'WC Serviço']
+      },
+      {
+        title: 'Áreas Sociais',
+        rooms: ['Sala de Estar', 'Sala de Jantar', 'Sala de TV', 'Sala', 'Copa', 'Sacada / Varanda', 'Lavabo', 'Escritório']
+      },
+      {
+        title: 'Cozinha e Serviço',
+        rooms: ['Cozinha', 'Despensa', 'Área de Serviço', 'Quarto de Serviço', 'Quintal de Serviço']
+      },
+      {
+        title: 'Externos e Circulação',
+        rooms: ['Fachada / Frente', 'Portão / Entrada', 'Hall de Entrada', 'Corredor', 'Escada', 'Garagem', 'Quintal', 'Jardim', 'Área Gourmet', 'Piscina', 'Edícula', 'Depósito']
       }
-    })();
+    ];
 
-    function analisarPixels(img) {
-      const w = 240, h = Math.round((img.height / img.width) * 240) || 240;
-      canvas.width = w; canvas.height = h;
-      ctx.drawImage(img, 0, 0, w, h);
-      const data = ctx.getImageData(0, 0, w, h).data;
-      let somaLuz = 0, rSoma = 0, gSoma = 0, bSoma = 0;
-      const cinza = new Float32Array(w * h);
-      for (let i = 0, p = 0; i < data.length; i += 4, p++) {
-        const r = data[i], g = data[i + 1], b = data[i + 2];
-        const lum = 0.299 * r + 0.587 * g + 0.114 * b;
-        cinza[p] = lum; somaLuz += lum; rSoma += r; gSoma += g; bSoma += b;
-      }
-      const total = w * h, brilhoMedio = somaLuz / total, rM = rSoma / total, gM = gSoma / total, bM = bSoma / total;
-      let somaLap = 0, somaLap2 = 0, cont = 0;
-      for (let y = 1; y < h - 1; y++) {
-        for (let x = 1; x < w - 1; x++) {
-          const idx = y * w + x;
-          const lap = cinza[idx - w] + cinza[idx + w] + cinza[idx - 1] + cinza[idx + 1] - 4 * cinza[idx];
-          somaLap += lap; somaLap2 += lap * lap; cont++;
-        }
-      }
-      const variancia = (somaLap2 / cont) - Math.pow(somaLap / cont, 2);
-      const escura = brilhoMedio < 65, borrada = variancia < 70;
-      let qualidade = 'OK (nítida e clara)';
-      if (escura && borrada) qualidade = 'Escura e borrada';
-      else if (escura) qualidade = 'Escura';
-      else if (borrada) qualidade = 'Borrada';
+    // Sequência sugerida dos 8 itens base (flexível)
+    const BASE_ITEMS_TEMPLATE = [
+      { key: 'piso', name: 'Piso', isPaint: false, testable: false, material: 'em laminado', hasRodapeField: true },
+      { key: 'parede', name: 'Parede', isPaint: true, testable: false, material: 'em alvenaria' },
+      { key: 'teto', name: 'Teto', isPaint: true, testable: false, material: 'em alvenaria' },
+      { key: 'luminaria', name: 'Luminária', isPaint: false, testable: true, material: 'modelo de teto / LED' },
+      { key: 'tomadas', name: 'Tomadas', isPaint: false, testable: true, material: 'em PVC' },
+      { key: 'interruptor', name: 'Interruptor', isPaint: false, testable: true, material: 'em PVC' },
+      { key: 'porta', name: 'Porta, batentes e guarnições', isPaint: false, testable: true, material: 'em madeira (com fechadura)' },
+      { key: 'janela', name: 'Janela', isPaint: false, testable: true, material: 'em esquadria de alumínio e vidro' }
+    ];
 
-      let cor = 'bege';
-      const sat = Math.max(rM, gM, bM) - Math.min(rM, gM, bM);
-      if (brilhoMedio > 175 && sat < 28) cor = 'branca';
-      else if (brilhoMedio < 55) cor = 'preta';
-      else if (sat < 22) cor = 'cinza';
-      else if (rM > gM && gM > bM && brilhoMedio < 145) cor = 'marrom';
-      else if (rM > gM && gM > bM) cor = 'bege';
-      else if (bM > rM && bM > gM) cor = 'azul';
-      else if (gM > rM && gM > bM) cor = 'verde';
-      return { qualidade, cor };
-    }
+    // Presets de itens extras
+    const EXTRA_ITEMS_PRESETS = [
+      { key: 'armario', name: 'Armário', testable: true, material: 'em MDF sob medida', extraType: 'armario' },
+      { key: 'ventilador', name: 'Ventilador de teto', testable: true, material: 'com pás e controle' },
+      { key: 'ar_condicionado', name: 'Ar-condicionado', testable: true, material: 'split com controle remoto' },
+      { key: 'chuveiro', name: 'Chuveiro', testable: true, material: 'elétrico' },
+      { key: 'pia', name: 'Pia / Bancada', testable: false, material: 'granito com cuba' },
+      { key: 'torneira', name: 'Torneira', testable: true, material: 'em metal cromado' },
+      { key: 'vaso', name: 'Vaso sanitário', testable: true, material: 'com caixa acoplada em louça' },
+      { key: 'box', name: 'Box de banheiro', testable: true, material: 'em vidro e alumínio' },
+      { key: 'persiana', name: 'Persiana / Cortina', testable: true, material: 'em tecido / PVC' },
+      { key: 'prateleira', name: 'Prateleira', testable: false, material: 'em madeira / MDF' },
+      { key: 'quadros', name: 'Quadros / Decoração', testable: false, material: 'fixados em parede' },
+      { key: 'limpeza', name: 'Limpeza', testable: false, material: 'geral do ambiente' }
+    ];
 
-    function montarFraseLaudo(contagem, cor, qualidade) {
-      if (qualidade !== 'OK (nítida e clara)') return `Foto ${qualidade.toLowerCase()}; recomenda-se refazer o registro. Superfície predominante na cor ${cor}.`;
-      if (contagem['pia']) return `Em bom estado, pia aparente, superfície predominante na cor ${cor}.`;
-      if (contagem['fogão/forno'] || contagem['micro-ondas'] || contagem['geladeira']) return `Em bom estado aparente, eletrodoméstico visível, na cor ${cor}.`;
-      if (cor === 'marrom') return `Em bom estado aparente, em madeira/mdf, na cor marrom.`;
-      if (cor === 'branca') return `Pintura usada, em alvenaria ou revestimento, na cor branca.`;
-      return `Em bom estado aparente, revestimento/superfície na cor ${cor}.`;
-    }
+    // Chips rápidos de avarias (padrão Inovare)
+    const QUICK_ISSUES = [
+      'Manchas / sujidade',
+      'Riscos e escoriações',
+      'Rodapé solto / descolando',
+      'Furos na parede / azulejo',
+      'Descascamento / trinca',
+      'Faltando espelho',
+      'Desgaste natural',
+      'Porta / gaveta desalinhada'
+    ];
 
-    function processarArquivo(e) {
-      const file = e.target.files[0];
-      if (!file) return;
-      preview.src = URL.createObjectURL(file);
-      preview.style.display = 'block';
+    // 8 classes exatas do treino YOLO11n no Google Colab
+    const YOLO_MVP_CLASSES = [
+      { key: 'mancha_sujeira', label: 'Mancha / sujeira', isIssue: true, issueText: 'Mancha / sujidade detectada pela IA' },
+      { key: 'furo_parede', label: 'Furo na parede', isIssue: true, issueText: 'Furo na parede / revestimento (IA)' },
+      { key: 'descascamento_trinca', label: 'Descascamento / trinca', isIssue: true, issueText: 'Descascamento ou trinca detectada (IA)' },
+      { key: 'rodape_ok', label: 'Rodapé íntegro', isIssue: false, setsRodape: true },
+      { key: 'rodape_avaria', label: 'Rodapé com avaria', isIssue: true, setsRodape: true, issueText: 'Rodapé solto ou com avaria (IA)' },
+      { key: 'risco_madeira', label: 'Risco em madeira', isIssue: true, issueText: 'Riscos / escoriações em madeira (IA)' },
+      { key: 'tomada_ok', label: 'Tomada / interruptor OK', isIssue: false },
+      { key: 'tomada_sem_espelho', label: 'Tomada sem espelho', isIssue: true, issueText: 'Tomada / interruptor sem espelho (IA)' }
+    ];
 
-      preview.onload = async () => {
-        const t0 = performance.now();
-        const { qualidade, cor } = analisarPixels(preview);
-        const contagem = {};
-        let objTexto = 'IA de objetos não carregada';
+    // Estado principal da vistoria
+    let state = createDefaultState();
 
-        if (modelo) {
-          const preds = await modelo.detect(preview);
-          preds.filter(p => p.score >= 0.4).forEach(p => {
-            const n = TRADUCAO[p.class] || p.class;
-            contagem[n] = (contagem[n] || 0) + 1;
-          });
-          objTexto = Object.keys(contagem).length
-            ? Object.entries(contagem).map(([k, v]) => `${k} (${v})`).join(', ')
-            : 'nenhum objeto reconhecido';
-        }
-
-        const frase = montarFraseLaudo(contagem, cor, qualidade);
-        const tempo = ((performance.now() - t0) / 1000).toFixed(2) + 's';
-
-        document.getElementById('resQualidade').textContent = qualidade;
-        document.getElementById('resObjetos').textContent = objTexto;
-        document.getElementById('resCor').textContent = cor;
-        document.getElementById('resFrase').textContent = frase;
-        document.getElementById('resTempo').textContent = tempo;
-        document.getElementById('resultadoCard').style.display = 'block';
-
-        ultimoResultado = {
-          item: document.getElementById('itemNome').value.trim() || 'Sem nome',
-          qualidade, objetos: objTexto, cor, frase, tempo
-        };
+    function createDefaultState() {
+      return {
+        meta: {
+          numero: '#21117',
+          tipo: 'Entrada',
+          identificacao: '',
+          vistoriador: '',
+          imobiliaria: 'IA Vistorias Imob',
+          dataHora: formatFullDateTime(new Date()),
+          facadePhoto: null,
+          checklist: {
+            limpeza: 'Imóvel faxinado',
+            hidraulico: true,
+            eletrico: true,
+            pinturaNova: false
+          }
+        },
+        location: {
+          mode: 'pending', // 'online' | 'offline' | 'pending'
+          address: '',
+          lat: null,
+          lng: null,
+          timestamp: ''
+        },
+        rooms: []
       };
     }
 
-    document.getElementById('cameraInput').addEventListener('change', processarArquivo);
-    document.getElementById('galeriaInput').addEventListener('change', processarArquivo);
+    /* =========================================================================
+       2. UTILITÁRIOS GERAIS (DATAS, ID, ESCAPE, TOAST, MODAL, VOZ)
+       ========================================================================= */
+    function uid(prefix = 'id') {
+      return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+    }
 
-    document.getElementById('btnSalvar').addEventListener('click', () => {
-      if (!ultimoResultado) return;
-      ultimoResultado.item = document.getElementById('itemNome').value.trim() || 'Sem nome';
-      listaSalva.push(ultimoResultado);
-      localStorage.setItem('testes_cozinha', JSON.stringify(listaSalva));
-      atualizarLista();
-      alert('Salvo na lista!');
+    function pad2(n) {
+      return String(n).padStart(2, '0');
+    }
+
+    function formatStamp(d) {
+      return `${pad2(d.getDate())}/${pad2(d.getMonth() + 1)}/${String(d.getFullYear()).slice(-2)} ${pad2(d.getHours())}:${pad2(d.getMinutes())}:${pad2(d.getSeconds())}`;
+    }
+
+    function formatFullDateTime(d) {
+      return `${pad2(d.getDate())}/${pad2(d.getMonth() + 1)}/${d.getFullYear()} ${pad2(d.getHours())}:${pad2(d.getMinutes())}:${pad2(d.getSeconds())}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById('toastBox');
+      if (!box) return;
+      box.textContent = msg;
+      box.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => box.classList.add('hidden'), 2800);
+    }
+
+    function openConfirmModal(title, message, onConfirm) {
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmMessage').textContent = message;
+      const okBtn = document.getElementById('confirmOkBtn');
+      okBtn.onclick = () => {
+        closeConfirmModal();
+        onConfirm();
+      };
+      document.getElementById('confirmModal').classList.remove('hidden');
+    }
+
+    function closeConfirmModal() {
+      document.getElementById('confirmModal').classList.add('hidden');
+    }
+
+    // Ditado por voz (Web Speech API - pt-BR) para nunca travar em campo
+    function startVoiceInput(onText) {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) {
+        showToast('Ditado por voz não suportado neste navegador. Digite normalmente.');
+        return;
+      }
+      try {
+        const rec = new SpeechRec();
+        rec.lang = 'pt-BR';
+        rec.interimResults = false;
+        rec.maxAlternatives = 1;
+        showToast('Ouvindo... fale a observação agora.');
+        rec.onresult = (event) => {
+          const transcript = event.results[0][0].transcript;
+          if (transcript) {
+            onText(transcript);
+            showToast('Texto adicionado por voz!');
+          }
+        };
+        rec.onerror = () => showToast('Não foi possível captar áudio. Tente novamente.');
+        rec.start();
+      } catch (err) {
+        showToast('Erro ao iniciar microfone.');
+      }
+    }
+
+    /* =========================================================================
+       3. PERSISTÊNCIA LOCAL (localStorage)
+       ========================================================================= */
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn('Limite de localStorage atingido para muitas fotos; mantendo em memória.');
+      }
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.meta && Array.isArray(parsed.rooms)) {
+            state = parsed;
+          }
+        }
+      } catch (e) {
+        console.warn('Estado anterior ignorado:', e);
+      }
+    }
+
+    /* =========================================================================
+       4. MOTOR IA OFFLINE: CAMADA 1 (CANVAS) + CAMADA 2 (YOLO11N ONNX)
+       ========================================================================= */
+    function openOnnxDB() {
+      return new Promise((resolve, reject) => {
+        if (!window.indexedDB) return reject(new Error('IndexedDB indisponível'));
+        const req = indexedDB.open(ONNX_DB_NAME, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(ONNX_STORE_NAME)) {
+            db.createObjectStore(ONNX_STORE_NAME);
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function saveOnnxToCache(buffer, fileName) {
+      try {
+        const db = await openOnnxDB();
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction(ONNX_STORE_NAME, 'readwrite');
+          tx.objectStore(ONNX_STORE_NAME).put({ buffer, fileName, savedAt: Date.now() }, ONNX_MODEL_KEY);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+      } catch (e) {
+        console.warn('Cache ONNX indisponível:', e);
+      }
+    }
+
+    async function loadOnnxFromCache() {
+      try {
+        const db = await openOnnxDB();
+        return await new Promise((resolve, reject) => {
+          const tx = db.transaction(ONNX_STORE_NAME, 'readonly');
+          const req = tx.objectStore(ONNX_STORE_NAME).get(ONNX_MODEL_KEY);
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => reject(req.error);
+        });
+      } catch (e) {
+        return null;
+      }
+    }
+
+    async function clearCachedOnnxModel() {
+      onnxSession = null;
+      onnxModelName = '';
+      try {
+        const db = await openOnnxDB();
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction(ONNX_STORE_NAME, 'readwrite');
+          tx.objectStore(ONNX_STORE_NAME).delete(ONNX_MODEL_KEY);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+      } catch (e) {
+        console.warn('Erro ao remover cache ONNX:', e);
+      }
+      updateOnnxStatusUI();
+      showToast('Modelo ONNX removido. Camada 1 continua ativa.');
+    }
+
+    function updateOnnxConfidence(val) {
+      onnxConfidenceThreshold = Number(val) / 100;
+      const el = document.getElementById('onnxConfValue');
+      if (el) el.textContent = `${val}%`;
+    }
+
+    function updateOnnxStatusUI() {
+      const statusEl = document.getElementById('aiStatusText');
+      const cardDesc = document.getElementById('onnxCardDesc');
+      const badge = document.getElementById('onnxBadge');
+      const rmBtn = document.getElementById('btnRemoveOnnx');
+
+      if (onnxLoading) {
+        if (statusEl) statusEl.textContent = 'Carregando modelo YOLO...';
+        if (badge) { badge.textContent = 'Carregando'; badge.className = 'shrink-0 text-[10px] font-bold px-2 py-1 rounded-lg bg-ice text-navy'; }
+        return;
+      }
+
+      if (onnxSession) {
+        if (statusEl) statusEl.textContent = `YOLO Offline ativo (${onnxModelName || 'best.onnx'})`;
+        if (cardDesc) cardDesc.innerHTML = `Modelo <strong>${escapeHtml(onnxModelName || 'best.onnx')}</strong> ativo e salvo offline. Avarias detectadas pré-preenchem <em>Requer atenção</em>.`;
+        if (badge) { badge.textContent = 'YOLO Ativo'; badge.className = 'shrink-0 text-[10px] font-bold px-2 py-1 rounded-lg bg-skyapp text-white'; }
+        if (rmBtn) rmBtn.classList.remove('hidden');
+      } else {
+        if (statusEl) statusEl.textContent = 'IA Offline (Camada 1 ativa)';
+        if (cardDesc) cardDesc.innerHTML = '<strong>Camada 1 ativa:</strong> nitidez, cor calibrada e alerta local de manchas em parede/teto. Carregue seu <strong>best.onnx</strong> quando sair do Colab.';
+        if (badge) { badge.textContent = 'Camada 1'; badge.className = 'shrink-0 text-[10px] font-bold px-2 py-1 rounded-lg bg-ice text-navy'; }
+        if (rmBtn) rmBtn.classList.add('hidden');
+      }
+    }
+
+    async function loadOnnxSessionFromBuffer(buffer, fileName) {
+      if (typeof window.ort === 'undefined') {
+        showToast('ONNX Runtime ainda carregando. Tente novamente em 2 segundos.');
+        return false;
+      }
+      onnxLoading = true;
+      updateOnnxStatusUI();
+      try {
+        window.ort.env.wasm.numThreads = 1;
+        window.ort.env.wasm.wasmPaths = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.19.2/dist/';
+        const bytes = new Uint8Array(buffer);
+        onnxSession = await window.ort.InferenceSession.create(bytes, {
+          executionProviders: ['wasm'],
+          graphOptimizationLevel: 'all'
+        });
+        onnxModelName = fileName || 'best.onnx';
+        onnxLoading = false;
+        updateOnnxStatusUI();
+        return true;
+      } catch (err) {
+        console.error('Erro ONNX:', err);
+        onnxSession = null;
+        onnxLoading = false;
+        updateOnnxStatusUI();
+        showToast('Erro ao carregar best.onnx. Verifique se foi exportado em opset 12.');
+        return false;
+      }
+    }
+
+    async function handleOnnxFileUpload(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      showToast(`Carregando ${file.name}...`);
+      try {
+        const buffer = await file.arrayBuffer();
+        const ok = await loadOnnxSessionFromBuffer(buffer, file.name);
+        if (ok) {
+          await saveOnnxToCache(buffer, file.name);
+          showToast('Modelo YOLO offline carregado e salvo!');
+        }
+      } catch (err) {
+        showToast('Falha ao ler arquivo .onnx.');
+      }
+      e.target.value = '';
+    }
+
+    async function initOnnxRuntime() {
+      if (onnxSession || onnxLoading || typeof window.ort === 'undefined') return;
+      const cached = await loadOnnxFromCache();
+      if (cached && cached.buffer) {
+        await loadOnnxSessionFromBuffer(cached.buffer, cached.fileName);
+      } else {
+        updateOnnxStatusUI();
+      }
+    }
+    window.initOnnxRuntime = initOnnxRuntime;
+
+    function computeIoU(boxA, boxB) {
+      const x1 = Math.max(boxA[0], boxB[0]);
+      const y1 = Math.max(boxA[1], boxB[1]);
+      const x2 = Math.min(boxA[0] + boxA[2], boxB[0] + boxB[2]);
+      const y2 = Math.min(boxA[1] + boxA[3], boxB[1] + boxB[3]);
+      const inter = Math.max(0, x2 - x1) * Math.max(0, y2 - y1);
+      const union = (boxA[2] * boxA[3]) + (boxB[2] * boxB[3]) - inter;
+      return union > 0 ? inter / union : 0;
+    }
+
+    function applyNMS(dets, iouThresh = 0.45) {
+      const sorted = [...dets].sort((a, b) => b.score - a.score);
+      const kept = [];
+      while (sorted.length > 0) {
+        const current = sorted.shift();
+        kept.push(current);
+        for (let i = sorted.length - 1; i >= 0; i--) {
+          if (sorted[i].classId === current.classId && computeIoU(current.bbox, sorted[i].bbox) > iouThresh) {
+            sorted.splice(i, 1);
+          }
+        }
+      }
+      return kept;
+    }
+
+    async function runYoloOnnxInference(img, displayW, displayH) {
+      if (!onnxSession || typeof window.ort === 'undefined') return [];
+      const modelSize = 640;
+      const tmpCanvas = document.createElement('canvas');
+      tmpCanvas.width = modelSize;
+      tmpCanvas.height = modelSize;
+      const tCtx = tmpCanvas.getContext('2d', { willReadFrequently: true });
+      tCtx.drawImage(img, 0, 0, modelSize, modelSize);
+      const rgba = tCtx.getImageData(0, 0, modelSize, modelSize).data;
+
+      const area = modelSize * modelSize;
+      const inputData = new Float32Array(3 * area);
+      for (let i = 0; i < area; i++) {
+        inputData[i] = rgba[i * 4] / 255.0;
+        inputData[area + i] = rgba[i * 4 + 1] / 255.0;
+        inputData[2 * area + i] = rgba[i * 4 + 2] / 255.0;
+      }
+
+      const inputName = onnxSession.inputNames[0];
+      const tensor = new window.ort.Tensor('float32', inputData, [1, 3, modelSize, modelSize]);
+      const outputs = await onnxSession.run({ [inputName]: tensor });
+      const outTensor = outputs[onnxSession.outputNames[0]];
+      const data = outTensor.data;
+      const dims = outTensor.dims;
+
+      const isChannelsFirst = dims[1] < dims[2];
+      const numChannels = isChannelsFirst ? dims[1] : dims[2];
+      const numAnchors = isChannelsFirst ? dims[2] : dims[1];
+      const numClasses = Math.max(1, numChannels - 4);
+
+      const scaleX = displayW / modelSize;
+      const scaleY = displayH / modelSize;
+      const rawDetections = [];
+
+      for (let a = 0; a < numAnchors; a++) {
+        let bestClass = -1;
+        let bestScore = 0;
+        for (let c = 0; c < numClasses; c++) {
+          const val = isChannelsFirst
+            ? data[(4 + c) * numAnchors + a]
+            : data[a * numChannels + (4 + c)];
+          if (val > bestScore) {
+            bestScore = val;
+            bestClass = c;
+          }
+        }
+        if (bestScore < onnxConfidenceThreshold) continue;
+
+        const cx = isChannelsFirst ? data[0 * numAnchors + a] : data[a * numChannels + 0];
+        const cy = isChannelsFirst ? data[1 * numAnchors + a] : data[a * numChannels + 1];
+        const bw = isChannelsFirst ? data[2 * numAnchors + a] : data[a * numChannels + 2];
+        const bh = isChannelsFirst ? data[3 * numAnchors + a] : data[a * numChannels + 3];
+
+        const normFactor = (bw <= 1.5 && bh <= 1.5) ? modelSize : 1;
+        const x = ((cx - bw / 2) * normFactor) * scaleX;
+        const y = ((cy - bh / 2) * normFactor) * scaleY;
+        const w = (bw * normFactor) * scaleX;
+        const h = (bh * normFactor) * scaleY;
+
+        const meta = YOLO_MVP_CLASSES[bestClass] || { key: `classe_${bestClass}`, label: `Classe ${bestClass}`, isIssue: false };
+        rawDetections.push({
+          classId: bestClass,
+          key: meta.key,
+          label: meta.label,
+          isIssue: !!meta.isIssue,
+          issueText: meta.issueText || '',
+          setsRodape: !!meta.setsRodape,
+          score: bestScore,
+          bbox: [Math.max(0, x), Math.max(0, y), Math.max(1, w), Math.max(1, h)]
+        });
+      }
+
+      return applyNMS(rawDetections, 0.45);
+    }
+
+    // Camada 1: Classificador de cor calibrado para imóveis (evita rotular branco/bege de cinza)
+    function classifyRealEstateColor(r, g, b) {
+      const rn = r / 255, gn = g / 255, bn = b / 255;
+      const max = Math.max(rn, gn, bn), min = Math.min(rn, gn, bn);
+      const l = (max + min) / 2;
+      const d = max - min;
+      const s = d === 0 ? 0 : d / (1 - Math.abs(2 * l - 1));
+      let h = 0;
+      if (d !== 0) {
+        if (max === rn) h = ((gn - bn) / d) % 6;
+        else if (max === gn) h = (bn - rn) / d + 2;
+        else h = (rn - gn) / d + 4;
+        h = Math.round(h * 60);
+        if (h < 0) h += 360;
+      }
+
+      if (l >= 0.76 && s < 0.16) return 'branca';
+      if (l >= 0.66 && s < 0.28 && h >= 25 && h <= 60) return 'bege / gelo';
+      if (l <= 0.18) return 'preta';
+      if (s < 0.14) return l > 0.56 ? 'cinza claro' : 'cinza';
+      if (h >= 15 && h <= 45) {
+        if (l < 0.48) return 'marrom / amadeirada';
+        return 'bege / areia';
+      }
+      if (h > 45 && h <= 72) return 'amarela / creme';
+      if (h > 72 && h <= 165) return 'verde';
+      if (h > 165 && h <= 255) return 'azul';
+      if (h > 255 && h <= 330) return 'lilás / roxa';
+      return 'vermelha / terracota';
+    }
+
+    // Camada 1: Avalia nitidez e iluminação + detector simples de manchas em superfícies lisas (Parede / Teto)
+    function analyzeCanvasQualityAndStains(ctx, w, h, itemKey) {
+      const imgData = ctx.getImageData(0, 0, w, h).data;
+      const gray = new Float32Array(w * h);
+      let sumLum = 0;
+      for (let i = 0; i < w * h; i++) {
+        const lum = 0.299 * imgData[i * 4] + 0.587 * imgData[i * 4 + 1] + 0.114 * imgData[i * 4 + 2];
+        gray[i] = lum;
+        sumLum += lum;
+      }
+      const avgLum = sumLum / (w * h);
+
+      // Variância do Laplaciano (nitidez)
+      let lapSum = 0, lapSqSum = 0, count = 0;
+      for (let y = 1; y < h - 1; y += 2) {
+        for (let x = 1; x < w - 1; x += 2) {
+          const idx = y * w + x;
+          const lap = (-4 * gray[idx]) + gray[idx - 1] + gray[idx + 1] + gray[idx - w] + gray[idx + w];
+          lapSum += lap;
+          lapSqSum += lap * lap;
+          count++;
+        }
+      }
+      const meanLap = lapSum / Math.max(1, count);
+      const variance = (lapSqSum / Math.max(1, count)) - (meanLap * meanLap);
+
+      let quality = 'OK (nítida e clara)';
+      if (avgLum < 52) quality = 'Atenção (foto escura)';
+      else if (variance < 65) quality = 'Atenção (levemente tremida)';
+
+      // Detector local de manchas/anomalias em grade 6x6 na área central (para Parede e Teto)
+      let stainAlert = null;
+      if (itemKey === 'parede' || itemKey === 'teto') {
+        const grid = 6;
+        const startX = Math.floor(w * 0.15), endX = Math.floor(w * 0.85);
+        const startY = Math.floor(h * 0.15), endY = Math.floor(h * 0.85);
+        const cellW = Math.max(4, Math.floor((endX - startX) / grid));
+        const cellH = Math.max(4, Math.floor((endY - startY) / grid));
+        const cellMeans = [];
+
+        for (let gy = 0; gy < grid; gy++) {
+          for (let gx = 0; gx < grid; gx++) {
+            let s = 0, c = 0;
+            for (let yy = startY + gy * cellH; yy < startY + (gy + 1) * cellH && yy < h; yy += 2) {
+              for (let xx = startX + gx * cellW; xx < startX + (gx + 1) * cellW && xx < w; xx += 2) {
+                s += gray[yy * w + xx];
+                c++;
+              }
+            }
+            if (c > 0) cellMeans.push(s / c);
+          }
+        }
+
+        if (cellMeans.length > 0) {
+          const sorted = [...cellMeans].sort((a, b) => a - b);
+          const median = sorted[Math.floor(sorted.length / 2)];
+          // Conta células significativamente mais escuras que a mediana da parede (manchas/marcas localizadas)
+          const darkOutliers = cellMeans.filter(m => (median - m) > 26).length;
+          if (darkOutliers >= 1 && darkOutliers <= 8 && median > 90) {
+            stainAlert = 'Possível mancha / marca localizada na superfície (confirmar)';
+          }
+        }
+      }
+
+      return { quality, stainAlert };
+    }
+
+    // Processa uma imagem (comprime, extrai cor calibrada, roda Camada 1 e Camada 2 ONNX se ativo)
+    function processImageFile(file, itemKey = '') {
+      return new Promise((resolve, reject) => {
+        const t0 = performance.now();
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('Erro ao ler imagem'));
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onerror = () => reject(new Error('Imagem inválida'));
+          img.onload = async () => {
+            try {
+              const maxSide = 720;
+              let w = img.width, h = img.height;
+              if (w > h && w > maxSide) { h = Math.round((h * maxSide) / w); w = maxSide; }
+              else if (h >= w && h > maxSide) { w = Math.round((w * maxSide) / h); h = maxSide; }
+
+              const canvas = document.getElementById('aiCanvas');
+              canvas.width = w;
+              canvas.height = h;
+              const ctx = canvas.getContext('2d', { willReadFrequently: true });
+              ctx.drawImage(img, 0, 0, w, h);
+
+              // 1. Camada 2: YOLO11n ONNX (se o usuário carregou best.onnx)
+              let detectedObjects = [];
+              let detectedIssues = [];
+              let detectedRodape = false;
+              let mainBox = null;
+
+              if (onnxSession) {
+                try {
+                  const dets = await runYoloOnnxInference(img, w, h);
+                  if (dets.length > 0) {
+                    mainBox = dets[0].bbox;
+                    const counts = {};
+                    const issueSet = new Set();
+                    dets.forEach(d => {
+                      counts[d.label] = (counts[d.label] || 0) + 1;
+                      if (d.isIssue && d.issueText) issueSet.add(d.issueText);
+                      if (d.setsRodape) detectedRodape = true;
+                    });
+                    detectedObjects = Object.entries(counts).map(([k, v]) => `${k} (${v})`);
+                    detectedIssues = Array.from(issueSet);
+                  }
+                } catch (e) {
+                  console.warn('Inferência ONNX ignorada:', e);
+                }
+              }
+
+              // 2. Região para leitura de cor (bounding box do objeto principal ou 50% central)
+              const rx = mainBox ? Math.floor(mainBox[0]) : Math.floor(w * 0.25);
+              const ry = mainBox ? Math.floor(mainBox[1]) : Math.floor(h * 0.25);
+              const rw = mainBox ? Math.max(10, Math.floor(mainBox[2])) : Math.floor(w * 0.5);
+              const rh = mainBox ? Math.max(10, Math.floor(mainBox[3])) : Math.floor(h * 0.5);
+
+              const regionData = ctx.getImageData(
+                Math.min(w - 1, Math.max(0, rx)),
+                Math.min(h - 1, Math.max(0, ry)),
+                Math.min(w - rx, rw),
+                Math.min(h - ry, rh)
+              ).data;
+
+              let sr = 0, sg = 0, sb = 0, sc = 0;
+              for (let i = 0; i < regionData.length; i += 16) {
+                sr += regionData[i];
+                sg += regionData[i + 1];
+                sb += regionData[i + 2];
+                sc++;
+              }
+              const colorName = classifyRealEstateColor(
+                sr / Math.max(1, sc),
+                sg / Math.max(1, sc),
+                sb / Math.max(1, sc)
+              );
+
+              // 3. Camada 1: Nitidez + Alerta local de mancha em parede/teto
+              const { quality, stainAlert } = analyzeCanvasQualityAndStains(ctx, w, h, itemKey);
+              if (stainAlert && detectedIssues.length === 0) {
+                detectedIssues.push(stainAlert);
+              }
+
+              const dataUrl = canvas.toDataURL('image/jpeg', 0.72);
+              const elapsed = ((performance.now() - t0) / 1000).toFixed(2);
+
+              resolve({
+                dataUrl,
+                timestamp: formatStamp(new Date()),
+                quality,
+                color: colorName,
+                objects: detectedObjects,
+                detectedIssues,
+                detectedRodape,
+                elapsed
+              });
+            } catch (err) {
+              reject(err);
+            }
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    /* =========================================================================
+       5. NAVEGAÇÃO ENTRE AS 4 TELAS
+       ========================================================================= */
+    function goStep(step) {
+      if (step === 3 && !activeRoomId) {
+        if (state.rooms.length > 0) {
+          activeRoomId = state.rooms[0].id;
+        } else {
+          showToast('Adicione pelo menos um ambiente primeiro.');
+          step = 2;
+        }
+      }
+      currentStep = step;
+      [1, 2, 3, 4].forEach(n => {
+        document.getElementById(`step${n}`).classList.toggle('hidden', n !== step);
+        const tab = document.getElementById(`navStep${n}`);
+        if (n === step) {
+          tab.className = 'step-tab py-1.5 px-1 rounded-lg text-xs font-bold text-center transition bg-navy text-white shadow-sm';
+        } else {
+          tab.className = 'step-tab py-1.5 px-1 rounded-lg text-xs font-semibold text-center transition text-navy/70 hover:text-navy';
+        }
+      });
+
+      if (step === 1) renderStep1();
+      if (step === 2) renderStep2();
+      if (step === 3) renderStep3();
+      if (step === 4) renderStep4();
+      renderBottomBar();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderBottomBar() {
+      const bar = document.getElementById('bottomBarContent');
+      if (currentStep === 1) {
+        bar.innerHTML = `
+          <div class="text-xs text-navy/70 font-medium">${state.rooms.length} ambiente(s)</div>
+          <button onclick="goStep(2)" class="bg-skyapp text-white text-sm font-bold px-5 py-2.5 rounded-xl shadow-sm active:scale-95 transition">
+            Ir para Ambientes →
+          </button>
+        `;
+      } else if (currentStep === 2) {
+        bar.innerHTML = `
+          <button onclick="goStep(1)" class="bg-ice text-navy text-xs font-bold px-4 py-2.5 rounded-xl active:scale-95 transition">← Capa</button>
+          <button onclick="goStep(4)" class="bg-navy text-white text-sm font-bold px-5 py-2.5 rounded-xl shadow-sm active:scale-95 transition">
+            Finalizar Vistoria →
+          </button>
+        `;
+      } else if (currentStep === 3) {
+        bar.innerHTML = `
+          <button onclick="goStep(2)" class="bg-ice text-navy text-xs font-bold px-4 py-2.5 rounded-xl active:scale-95 transition">← Ambientes</button>
+          <button onclick="goStep(4)" class="bg-skyapp text-white text-sm font-bold px-5 py-2.5 rounded-xl shadow-sm active:scale-95 transition">
+            Finalizar Vistoria →
+          </button>
+        `;
+      } else {
+        bar.innerHTML = `
+          <button onclick="goStep(2)" class="bg-ice text-navy text-xs font-bold px-4 py-2.5 rounded-xl active:scale-95 transition">← Ambientes</button>
+          <button onclick="window.print()" class="bg-skyapp text-white text-sm font-bold px-5 py-2.5 rounded-xl shadow-sm active:scale-95 transition">
+            Imprimir / Salvar PDF
+          </button>
+        `;
+      }
+    }
+
+    /* =========================================================================
+       6. TELA 1: CAPA & CHECKLIST
+       ========================================================================= */
+    function renderStep1() {
+      document.getElementById('metaNumero').value = state.meta.numero || '';
+      document.getElementById('metaIdentificacao').value = state.meta.identificacao || '';
+      document.getElementById('metaVistoriador').value = state.meta.vistoriador || '';
+      document.getElementById('metaImobiliaria').value = state.meta.imobiliaria || '';
+      document.getElementById('metaDataHora').value = state.meta.dataHora || '';
+
+      document.getElementById('btnTipoEntrada').classList.toggle('active', state.meta.tipo === 'Entrada');
+      document.getElementById('btnTipoSaida').classList.toggle('active', state.meta.tipo === 'Saída');
+
+      document.querySelectorAll('.limp-chip').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.limp === state.meta.checklist.limpeza);
+      });
+      document.getElementById('chkHidraulico').classList.toggle('active', !!state.meta.checklist.hidraulico);
+      document.getElementById('chkEletrico').classList.toggle('active', !!state.meta.checklist.eletrico);
+      document.getElementById('chkPinturaNova').classList.toggle('active', !!state.meta.checklist.pinturaNova);
+
+      const box = document.getElementById('facadePreviewBox');
+      if (state.meta.facadePhoto) {
+        box.innerHTML = `
+          <div class="relative inline-block w-full max-w-sm mx-auto rounded-xl overflow-hidden shadow-sm">
+            <img src="${state.meta.facadePhoto.dataUrl}" alt="Fachada" class="w-full h-48 object-cover" />
+            <span class="stamp-badge">${escapeHtml(state.meta.facadePhoto.timestamp)}</span>
+            <button onclick="removeFacadePhoto()" class="absolute top-2 right-2 bg-navy text-white text-[10px] font-bold px-2 py-1 rounded-lg">Remover</button>
+          </div>
+          <div class="text-[11px] text-navy/65 mt-2">Qualidade: <strong>${escapeHtml(state.meta.facadePhoto.quality)}</strong></div>
+        `;
+      } else {
+        box.innerHTML = `<p class="text-xs text-navy/60">Nenhuma foto da fachada enviada ainda.</p>`;
+      }
+      updateOnnxStatusUI();
+    }
+
+    function saveMeta() {
+      state.meta.numero = document.getElementById('metaNumero').value;
+      state.meta.identificacao = document.getElementById('metaIdentificacao').value;
+      state.meta.vistoriador = document.getElementById('metaVistoriador').value;
+      state.meta.imobiliaria = document.getElementById('metaImobiliaria').value;
+      state.meta.dataHora = document.getElementById('metaDataHora').value;
+      saveState();
+    }
+
+    function setTipoVistoria(tipo) {
+      state.meta.tipo = tipo;
+      saveState();
+      renderStep1();
+    }
+
+    function setChecklistLimpeza(val) {
+      state.meta.checklist.limpeza = val;
+      saveState();
+      renderStep1();
+    }
+
+    function toggleChecklistFlag(key) {
+      state.meta.checklist[key] = !state.meta.checklist[key];
+      saveState();
+      renderStep1();
+    }
+
+    function toggleLegalAccordion() {
+      const content = document.getElementById('legalContent');
+      const chev = document.getElementById('legalChevron');
+      content.classList.toggle('hidden');
+      chev.classList.toggle('rotate-180');
+    }
+
+    async function handleFacadePhoto(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      showToast('Processando foto da fachada...');
+      try {
+        const res = await processImageFile(file, 'fachada');
+        state.meta.facadePhoto = res;
+        saveState();
+        renderStep1();
+        showToast(`Fachada registrada (${res.elapsed}s)!`);
+      } catch (err) {
+        showToast('Erro ao processar foto da fachada.');
+      }
+      e.target.value = '';
+    }
+
+    function removeFacadePhoto() {
+      state.meta.facadePhoto = null;
+      saveState();
+      renderStep1();
+    }
+
+    /* =========================================================================
+       7. TELA 2: AMBIENTES (ADICIONAR, LISTAR, ABRIR, EXCLUIR)
+       ========================================================================= */
+    function createItemFromTemplate(tpl) {
+      return {
+        id: uid('item'),
+        key: tpl.key,
+        name: tpl.name,
+        isPaint: !!tpl.isPaint,
+        testable: !!tpl.testable,
+        hasRodapeField: !!tpl.hasRodapeField,
+        extraType: tpl.extraType || '',
+        state: tpl.isPaint ? 'Pintura usada' : (tpl.testable ? 'Em bom estado e funcionando' : 'Em bom estado'),
+        functional: tpl.testable ? 'Funcional' : '',
+        material: tpl.material || '',
+        color: '',
+        hasRodape: tpl.hasRodapeField ? true : false,
+        rodapeDesc: tpl.hasRodapeField ? 'em MDF' : '',
+        armarioPortas: tpl.extraType === 'armario' ? 'Portas OK' : '',
+        armarioGavetas: tpl.extraType === 'armario' ? 'Gavetas OK' : '',
+        description: '',
+        issuesEnabled: false,
+        issues: [],
+        photos: []
+      };
+    }
+
+    function getRoomPhotoCount(room) {
+      return room.items.reduce((acc, it) => acc + it.photos.length, 0);
+    }
+
+    function getRoomIssueCount(room) {
+      return room.items.filter(it => it.issuesEnabled && it.issues.length > 0).length;
+    }
+
+    function addRoom(baseName) {
+      const clean = baseName.trim();
+      if (!clean) return;
+      const sameCount = state.rooms.filter(r => r.name === clean || r.name.startsWith(`${clean} (`)).length;
+      const finalName = sameCount > 0 ? `${clean} (${sameCount + 1})` : clean;
+      const newRoom = {
+        id: uid('room'),
+        name: finalName,
+        items: BASE_ITEMS_TEMPLATE.map(createItemFromTemplate)
+      };
+      state.rooms.push(newRoom);
+      activeRoomId = newRoom.id;
+      expandedItemIds = new Set([newRoom.items[0].id]);
+      saveState();
+      closeRoomPicker();
+      showToast(`Ambiente "${finalName}" adicionado!`);
+      goStep(3);
+    }
+
+    function openRoomPicker() {
+      const body = document.getElementById('roomPickerBody');
+      body.innerHTML = ROOM_CATEGORIES.map(cat => `
+        <div class="space-y-2">
+          <div class="text-xs font-extrabold uppercase tracking-wider text-navy/60">${cat.title}</div>
+          <div class="flex flex-wrap gap-2">
+            ${cat.rooms.map(r => `
+              <button onclick="addRoom('${escapeHtml(r)}')" class="chip px-3 py-2 rounded-xl text-xs font-semibold hover:border-skyapp active:scale-95">
+                ${escapeHtml(r)}
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `).join('');
+      document.getElementById('roomPickerModal').classList.remove('hidden');
+    }
+
+    function closeRoomPicker() {
+      document.getElementById('roomPickerModal').classList.add('hidden');
+    }
+
+    function addCustomRoom() {
+      const inp = document.getElementById('customRoomName');
+      if (!inp.value.trim()) return;
+      addRoom(inp.value);
+      inp.value = '';
+    }
+
+    function renderStep2() {
+      const list = document.getElementById('roomsList');
+      const sub = document.getElementById('roomsSummarySubtitle');
+      const totalPhotos = state.rooms.reduce((a, r) => a + getRoomPhotoCount(r), 0);
+      sub.textContent = `${state.rooms.length} ambiente(s) • ${totalPhotos} foto(s) no total`;
+
+      if (state.rooms.length === 0) {
+        list.innerHTML = `
+          <div class="card p-6 text-center space-y-3">
+            <p class="text-sm font-semibold text-navy">Nenhum ambiente adicionado ainda.</p>
+            <p class="text-xs text-navy/65">Comece por um Quarto ou Sala para testar no celular.</p>
+            <button onclick="openRoomPicker()" class="bg-skyapp text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-sm active:scale-95 transition">
+              + Adicionar Primeiro Ambiente
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      list.innerHTML = state.rooms.map((room, idx) => {
+        const photos = getRoomPhotoCount(room);
+        const issues = getRoomIssueCount(room);
+        const filled = room.items.filter(it => it.photos.length > 0 || it.color || it.description || it.issues.length > 0).length;
+        const pct = Math.round((filled / Math.max(1, room.items.length)) * 100);
+        return `
+          <div class="card p-4 space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <div class="cursor-pointer flex-1" onclick="openRoom('${room.id}')">
+                <div class="text-xs font-bold text-skyapp">Ambiente ${idx + 1}</div>
+                <div class="text-base font-extrabold text-navy">${escapeHtml(room.name)}</div>
+                <div class="text-[11px] text-navy/65 mt-0.5">${filled}/${room.items.length} itens preenchidos • ${photos}/${MAX_PHOTOS_PER_ROOM} fotos</div>
+              </div>
+              <div class="flex items-center gap-1.5">
+                ${issues > 0 ? `<span class="text-[10px] font-bold bg-navy text-white px-2 py-1 rounded-lg">${issues} atenção</span>` : ''}
+                <button onclick="openRoom('${room.id}')" class="bg-skyapp text-white text-xs font-bold px-3.5 py-2 rounded-xl active:scale-95 transition">Vistoriar</button>
+                <button onclick="confirmDeleteRoom('${room.id}')" title="Remover ambiente" class="p-2 rounded-xl bg-ice text-navy/70 active:scale-95">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                </button>
+              </div>
+            </div>
+            <div class="w-full h-1.5 bg-ice rounded-full overflow-hidden">
+              <div class="h-full bg-skyapp rounded-full transition-all" style="width:${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openRoom(roomId) {
+      activeRoomId = roomId;
+      goStep(3);
+    }
+
+    function confirmDeleteRoom(roomId) {
+      const room = state.rooms.find(r => r.id === roomId);
+      if (!room) return;
+      openConfirmModal('Remover ambiente?', `Deseja excluir "${room.name}" e todas as fotos deste cômodo?`, () => {
+        state.rooms = state.rooms.filter(r => r.id !== roomId);
+        if (activeRoomId === roomId) activeRoomId = state.rooms[0] ? state.rooms[0].id : null;
+        saveState();
+        renderStep2();
+        showToast('Ambiente removido.');
+      });
+    }
+
+    /* =========================================================================
+       8. TELA 3: VISTORIA DO CÔMODO (8 ITENS + EXTRAS + CAPTURA GUIADA)
+       ========================================================================= */
+    function getActiveRoom() {
+      return state.rooms.find(r => r.id === activeRoomId) || null;
+    }
+
+    function renameActiveRoom(val) {
+      const room = getActiveRoom();
+      if (!room) return;
+      room.name = val;
+      saveState();
+    }
+
+    function toggleItemExpand(itemId) {
+      if (expandedItemIds.has(itemId)) expandedItemIds.delete(itemId);
+      else expandedItemIds.add(itemId);
+      renderStep3();
+    }
+
+    function renderStep3() {
+      const room = getActiveRoom();
+      if (!room) return;
+
+      document.getElementById('activeRoomNameInput').value = room.name;
+      const totalPhotos = getRoomPhotoCount(room);
+      document.getElementById('roomPhotoCounter').textContent = `${totalPhotos} / ${MAX_PHOTOS_PER_ROOM} fotos`;
+      document.getElementById('nextGuidedSlotLabel').textContent = Math.min(totalPhotos + 1, MAX_PHOTOS_PER_ROOM);
+
+      const list = document.getElementById('roomItemsList');
+      list.innerHTML = room.items.map((item, idx) => {
+        const isOpen = expandedItemIds.has(item.id);
+        const stateOptions = item.isPaint
+          ? ['Pintura nova', 'Pintura usada', 'Em regular estado', 'Em mau estado']
+          : item.testable
+            ? ['Em bom estado e funcionando', 'Em bom estado', 'Em regular estado', 'Em mau estado']
+            : ['Em bom estado', 'Em regular estado', 'Em mau estado'];
+
+        return `
+          <div class="card overflow-hidden">
+            <!-- Cabeçalho do Item -->
+            <button onclick="toggleItemExpand('${item.id}')" class="w-full p-4 flex items-center justify-between gap-2 text-left">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="w-7 h-7 shrink-0 rounded-lg ${item.photos.length > 0 ? 'bg-skyapp text-white' : 'bg-ice text-navy'} text-xs font-extrabold flex items-center justify-center">${idx + 1}</span>
+                <div class="min-w-0">
+                  <div class="text-sm font-bold text-navy truncate">${escapeHtml(item.name)}</div>
+                  <div class="text-[11px] text-navy/65 truncate">
+                    ${escapeHtml(item.state)}${item.color ? ` • cor ${escapeHtml(item.color)}` : ''} • ${item.photos.length} foto(s)
+                  </div>
+                </div>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                ${item.issuesEnabled && item.issues.length > 0 ? `<span class="text-[10px] font-bold bg-navy text-white px-2 py-0.5 rounded-md">Atenção (${item.issues.length})</span>` : ''}
+                <svg class="w-5 h-5 text-navy/60 transition-transform ${isOpen ? 'rotate-180' : ''}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+              </div>
+            </button>
+
+            <!-- Corpo Expandido do Item -->
+            ${isOpen ? `
+              <div class="px-4 pb-4 pt-2 border-t border-navy/10 space-y-3.5">
+                <!-- Botão de Câmera do Item -->
+                <div class="flex items-center justify-between gap-2">
+                  <label class="cursor-pointer flex-1 bg-skyapp text-white text-xs font-bold py-2.5 px-3 rounded-xl shadow-sm active:scale-95 transition flex items-center justify-center gap-1.5">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                    Tirar / Enviar Foto (${item.name})
+                    <input type="file" accept="image/*" capture="environment" multiple class="hidden" onchange="handleItemPhotos(event, '${item.id}')" />
+                  </label>
+                  ${idx >= BASE_ITEMS_TEMPLATE.length ? `
+                    <button onclick="deleteExtraItem('${item.id}')" class="p-2.5 rounded-xl bg-ice text-navy/70 text-xs font-bold">Excluir</button>
+                  ` : ''}
+                </div>
+
+                <!-- Miniaturas das Fotos + Diagnóstico da IA -->
+                ${item.photos.length > 0 ? `
+                  <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                    ${item.photos.map(ph => `
+                      <div class="bg-ice rounded-xl overflow-hidden border border-navy/10">
+                        <div class="relative">
+                          <img src="${ph.dataUrl}" alt="${escapeHtml(item.name)}" class="w-full h-24 object-cover" />
+                          <span class="stamp-badge">${escapeHtml(ph.timestamp)}</span>
+                          <button onclick="removePhoto('${item.id}', '${ph.id}')" class="absolute top-1 right-1 bg-navy/90 text-white text-[10px] font-bold px-1.5 py-0.5 rounded">×</button>
+                        </div>
+                        <div class="p-1.5 text-[10px] text-navy/80 space-y-0.5">
+                          <div><strong>IA (${ph.elapsed}s):</strong> ${escapeHtml(ph.quality)}</div>
+                          <div>Cor: <strong>${escapeHtml(ph.color)}</strong></div>
+                          ${ph.objects.length ? `<div class="text-skyapp font-semibold truncate">${escapeHtml(ph.objects.join(', '))}</div>` : ''}
+                        </div>
+                      </div>
+                    `).join('')}
+                  </div>
+                ` : ''}
+
+                <!-- Estado de Conservação / Pintura -->
+                <div>
+                  <label class="block text-xs font-bold text-navy/75 mb-1.5">Estado (Padrão Inovare)</label>
+                  <div class="flex flex-wrap gap-1.5">
+                    ${stateOptions.map(opt => `
+                      <button onclick="updateItemField('${item.id}', 'state', '${escapeHtml(opt)}')" class="chip ${item.state === opt ? 'active' : ''} px-3 py-1.5 rounded-xl text-xs">
+                        ${escapeHtml(opt)}
+                      </button>
+                    `).join('')}
+                  </div>
+                </div>
+
+                <!-- Condição Funcional (Itens Testáveis) -->
+                ${item.testable ? `
+                  <div>
+                    <label class="block text-xs font-bold text-navy/75 mb-1.5">Teste Funcional</label>
+                    <div class="grid grid-cols-3 gap-1.5">
+                      ${['Funcional', 'Não funcional', 'Não testado'].map(fn => `
+                        <button onclick="setItemFunctional('${item.id}', '${fn}')" class="chip chip-navy ${item.functional === fn ? 'active' : ''} py-1.5 px-2 rounded-xl text-xs">
+                          ${fn}
+                        </button>
+                      `).join('')}
+                    </div>
+                  </div>
+                ` : ''}
+
+                <!-- Subcampo Rodapé (para Piso) -->
+                ${item.hasRodapeField ? `
+                  <div class="bg-ice rounded-xl p-3 space-y-2 border border-navy/10">
+                    <div class="flex items-center justify-between">
+                      <span class="text-xs font-bold text-navy">Tem rodapé?</span>
+                      <div class="flex gap-1.5">
+                        <button onclick="updateItemField('${item.id}', 'hasRodape', true)" class="chip ${item.hasRodape ? 'active' : ''} px-3 py-1 rounded-lg text-xs">Sim</button>
+                        <button onclick="updateItemField('${item.id}', 'hasRodape', false)" class="chip ${!item.hasRodape ? 'active' : ''} px-3 py-1 rounded-lg text-xs">Não</button>
+                      </div>
+                    </div>
+                    ${item.hasRodape ? `
+                      <input type="text" class="input-clean bg-white" value="${escapeHtml(item.rodapeDesc)}" placeholder="Ex.: em MDF, na cor marrom" oninput="updateItemField('${item.id}', 'rodapeDesc', this.value, true)" />
+                    ` : ''}
+                  </div>
+                ` : ''}
+
+                <!-- Subcampo Armário (Portas e Gavetas) -->
+                ${item.extraType === 'armario' ? `
+                  <div class="bg-ice rounded-xl p-3 space-y-2 border border-navy/10">
+                    <div class="text-xs font-bold text-navy">Partes Móveis do Armário</div>
+                    <div class="grid grid-cols-2 gap-2">
+                      <input type="text" class="input-clean bg-white text-xs" value="${escapeHtml(item.armarioPortas)}" placeholder="Portas (ex.: de abrir OK)" oninput="updateItemField('${item.id}', 'armarioPortas', this.value, true)" />
+                      <input type="text" class="input-clean bg-white text-xs" value="${escapeHtml(item.armarioGavetas)}" placeholder="Gavetas (ex.: corrediças OK)" oninput="updateItemField('${item.id}', 'armarioGavetas', this.value, true)" />
+                    </div>
+                  </div>
+                ` : ''}
+
+                <!-- Material e Cor (Sempre Editáveis) -->
+                <div class="grid grid-cols-2 gap-2">
+                  <div>
+                    <label class="block text-[11px] font-bold text-navy/75 mb-1">Material / Tipo</label>
+                    <input type="text" class="input-clean" value="${escapeHtml(item.material)}" placeholder="Ex.: em alvenaria" oninput="updateItemField('${item.id}', 'material', this.value, true)" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-bold text-navy/75 mb-1">Cor (Editável)</label>
+                    <input type="text" class="input-clean" value="${escapeHtml(item.color)}" placeholder="Ex.: branca" oninput="updateItemField('${item.id}', 'color', this.value, true)" />
+                  </div>
+                </div>
+
+                <!-- Descrição / Observação + Ditado por Voz -->
+                <div>
+                  <div class="flex items-center justify-between mb-1">
+                    <label class="text-[11px] font-bold text-navy/75">Descrição / Observação</label>
+                    <button onclick="dictateToItem('${item.id}', 'description')" class="text-[11px] font-bold text-skyapp flex items-center gap-1 active:scale-95">
+                      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"/></svg>
+                      Falar
+                    </button>
+                  </div>
+                  <textarea rows="2" class="input-clean" placeholder="Observações adicionais do item..." oninput="updateItemField('${item.id}', 'description', this.value, true)">${escapeHtml(item.description)}</textarea>
+                </div>
+
+                <!-- Bloco Requer Atenção (Avarias) -->
+                <div class="bg-ice rounded-xl p-3 space-y-2.5 border border-navy/15">
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-extrabold text-navy">Requer atenção (Avarias / Sujidade)?</span>
+                    <div class="flex gap-1.5">
+                      <button onclick="updateItemField('${item.id}', 'issuesEnabled', true)" class="chip chip-navy ${item.issuesEnabled ? 'active' : ''} px-3 py-1 rounded-lg text-xs">Sim</button>
+                      <button onclick="updateItemField('${item.id}', 'issuesEnabled', false)" class="chip ${!item.issuesEnabled ? 'active' : ''} px-3 py-1 rounded-lg text-xs">Não</button>
+                    </div>
+                  </div>
+                  ${item.issuesEnabled ? `
+                    <div class="flex flex-wrap gap-1.5">
+                      ${QUICK_ISSUES.map(qi => `
+                        <button onclick="toggleQuickIssue('${item.id}', '${escapeHtml(qi)}')" class="chip ${item.issues.includes(qi) ? 'active' : ''} px-2.5 py-1 rounded-lg text-[11px]">
+                          ${escapeHtml(qi)}
+                        </button>
+                      `).join('')}
+                    </div>
+                    <div class="flex gap-1.5">
+                      <input id="customIssue_${item.id}" type="text" class="input-clean bg-white text-xs" placeholder="Digitar outra avaria..." />
+                      <button onclick="dictateToIssue('${item.id}')" title="Ditar avaria" class="px-2.5 rounded-xl bg-white border border-navy/15 text-skyapp">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"/></svg>
+                      </button>
+                      <button onclick="addCustomIssue('${item.id}')" class="shrink-0 bg-navy text-white text-xs font-bold px-3 rounded-xl">+</button>
+                    </div>
+                    ${item.issues.length > 0 ? `
+                      <ul class="space-y-1">
+                        ${item.issues.map((iss, iIdx) => `
+                          <li class="flex items-center justify-between bg-white px-2.5 py-1.5 rounded-lg text-xs border border-navy/10">
+                            <span>${iIdx + 1}. ${escapeHtml(iss)}</span>
+                            <button onclick="removeIssue('${item.id}', ${iIdx})" class="text-navy/60 font-bold ml-2">×</button>
+                          </li>
+                        `).join('')}
+                      </ul>
+                    ` : ''}
+                  ` : ''}
+                </div>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function updateItemField(itemId, field, value, silent = false) {
+      const room = getActiveRoom();
+      if (!room) return;
+      const item = room.items.find(i => i.id === itemId);
+      if (!item) return;
+      item[field] = value;
+      saveState();
+      if (!silent) renderStep3();
+    }
+
+    function setItemFunctional(itemId, val) {
+      const room = getActiveRoom();
+      if (!room) return;
+      const item = room.items.find(i => i.id === itemId);
+      if (!item) return;
+      item.functional = val;
+      if (val === 'Não funcional') {
+        item.state = 'Em mau estado';
+        item.issuesEnabled = true;
+        if (!item.issues.includes('Item não funcional no teste')) {
+          item.issues.push('Item não funcional no teste');
+        }
+      } else if (val === 'Funcional' && item.state === 'Em bom estado') {
+        item.state = 'Em bom estado e funcionando';
+      }
+      saveState();
+      renderStep3();
+    }
+
+    function toggleQuickIssue(itemId, issueText) {
+      const room = getActiveRoom();
+      if (!room) return;
+      const item = room.items.find(i => i.id === itemId);
+      if (!item) return;
+      const idx = item.issues.indexOf(issueText);
+      if (idx >= 0) item.issues.splice(idx, 1);
+      else item.issues.push(issueText);
+      saveState();
+      renderStep3();
+    }
+
+    function addCustomIssue(itemId) {
+      const inp = document.getElementById(`customIssue_${itemId}`);
+      if (!inp || !inp.value.trim()) return;
+      const room = getActiveRoom();
+      const item = room && room.items.find(i => i.id === itemId);
+      if (!item) return;
+      item.issues.push(inp.value.trim());
+      inp.value = '';
+      saveState();
+      renderStep3();
+    }
+
+    function removeIssue(itemId, idx) {
+      const room = getActiveRoom();
+      const item = room && room.items.find(i => i.id === itemId);
+      if (!item) return;
+      item.issues.splice(idx, 1);
+      saveState();
+      renderStep3();
+    }
+
+    function dictateToItem(itemId, field) {
+      startVoiceInput((text) => {
+        const room = getActiveRoom();
+        const item = room && room.items.find(i => i.id === itemId);
+        if (!item) return;
+        item[field] = item[field] ? `${item[field]} ${text}` : text;
+        saveState();
+        renderStep3();
+      });
+    }
+
+    function dictateToIssue(itemId) {
+      startVoiceInput((text) => {
+        const room = getActiveRoom();
+        const item = room && room.items.find(i => i.id === itemId);
+        if (!item) return;
+        item.issuesEnabled = true;
+        item.issues.push(text);
+        saveState();
+        renderStep3();
+      });
+    }
+
+    // Upload de fotos direto em um item específico
+    async function handleItemPhotos(e, itemId) {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+      const room = getActiveRoom();
+      if (!room) return;
+      const item = room.items.find(i => i.id === itemId);
+      if (!item) return;
+
+      for (const file of files) {
+        if (getRoomPhotoCount(room) >= MAX_PHOTOS_PER_ROOM) {
+          showToast(`Limite de ${MAX_PHOTOS_PER_ROOM} fotos atingido neste cômodo.`);
+          break;
+        }
+        showToast(`Analisando foto (${item.name})...`);
+        try {
+          const res = await processImageFile(file, item.key);
+          item.photos.push({
+            id: uid('ph'),
+            dataUrl: res.dataUrl,
+            timestamp: res.timestamp,
+            quality: res.quality,
+            color: res.color,
+            objects: res.objects,
+            elapsed: res.elapsed,
+            confirmed: false
+          });
+          if (!item.color) item.color = res.color;
+          if (item.key === 'piso' && res.detectedRodape) item.hasRodape = true;
+          if (res.detectedIssues && res.detectedIssues.length > 0) {
+            item.issuesEnabled = true;
+            res.detectedIssues.forEach(iss => {
+              if (!item.issues.includes(iss)) item.issues.push(iss);
+            });
+          }
+          if (!item.description) {
+            const objTxt = res.objects.length ? ` Detectado: ${res.objects.join(', ')}.` : '';
+            item.description = `Registro fotográfico de ${item.name.toLowerCase()} na cor predominante ${res.color}.${objTxt}`;
+          }
+        } catch (err) {
+          showToast('Erro ao processar uma das fotos.');
+        }
+      }
+      saveState();
+      renderStep3();
+      e.target.value = '';
+    }
+
+    // Captura Rápida Guiada: 1-4 Parede, 5 Teto, 6 Piso/Rodapé, 7-50 Detalhes
+    async function handleGuidedPhotos(e) {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+      const room = getActiveRoom();
+      if (!room) return;
+
+      for (const file of files) {
+        const count = getRoomPhotoCount(room);
+        if (count >= MAX_PHOTOS_PER_ROOM) {
+          showToast(`Limite de ${MAX_PHOTOS_PER_ROOM} fotos atingido.`);
+          break;
+        }
+        const slot = count + 1;
+        let targetKey = 'parede';
+        if (slot >= 1 && slot <= 4) targetKey = 'parede';
+        else if (slot === 5) targetKey = 'teto';
+        else if (slot === 6) targetKey = 'piso';
+        else targetKey = 'detalhes';
+
+        let targetItem = room.items.find(i => i.key === targetKey);
+        if (!targetItem) {
+          targetItem = createItemFromTemplate({ key: 'detalhes', name: 'Detalhes / Itens do Ambiente', testable: false, material: 'diversos' });
+          room.items.push(targetItem);
+        }
+
+        showToast(`Foto ${slot}/${MAX_PHOTOS_PER_ROOM} → ${targetItem.name}...`);
+        try {
+          const res = await processImageFile(file, targetItem.key);
+          targetItem.photos.push({
+            id: uid('ph'),
+            dataUrl: res.dataUrl,
+            timestamp: res.timestamp,
+            quality: res.quality,
+            color: res.color,
+            objects: res.objects,
+            elapsed: res.elapsed,
+            confirmed: false
+          });
+          if (!targetItem.color) targetItem.color = res.color;
+          if (targetItem.key === 'piso' && res.detectedRodape) targetItem.hasRodape = true;
+          if (res.detectedIssues && res.detectedIssues.length > 0) {
+            targetItem.issuesEnabled = true;
+            res.detectedIssues.forEach(iss => {
+              if (!targetItem.issues.includes(iss)) targetItem.issues.push(iss);
+            });
+          }
+          if (!targetItem.description) {
+            const objTxt = res.objects.length ? ` Detectado: ${res.objects.join(', ')}.` : '';
+            targetItem.description = `Registro fotográfico de ${targetItem.name.toLowerCase()} na cor predominante ${res.color}.${objTxt}`;
+          }
+          expandedItemIds = new Set([targetItem.id]);
+        } catch (err) {
+          showToast('Erro ao processar foto guiada.');
+        }
+      }
+      saveState();
+      renderStep3();
+      e.target.value = '';
+    }
+
+    function removePhoto(itemId, photoId) {
+      const room = getActiveRoom();
+      const item = room && room.items.find(i => i.id === itemId);
+      if (!item) return;
+      item.photos = item.photos.filter(p => p.id !== photoId);
+      saveState();
+      renderStep3();
+    }
+
+    // Modal de Itens Extras
+    function openExtraItemPicker() {
+      const body = document.getElementById('extraItemBody');
+      body.innerHTML = EXTRA_ITEMS_PRESETS.map((p, idx) => `
+        <button onclick="addPresetExtraItem(${idx})" class="chip p-2.5 rounded-xl text-xs font-semibold text-left hover:border-skyapp active:scale-95">
+          ${escapeHtml(p.name)}
+        </button>
+      `).join('');
+      document.getElementById('extraItemModal').classList.remove('hidden');
+    }
+
+    function closeExtraItemPicker() {
+      document.getElementById('extraItemModal').classList.add('hidden');
+    }
+
+    function addPresetExtraItem(idx) {
+      const room = getActiveRoom();
+      if (!room) return;
+      const newItem = createItemFromTemplate(EXTRA_ITEMS_PRESETS[idx]);
+      room.items.push(newItem);
+      expandedItemIds = new Set([newItem.id]);
+      saveState();
+      closeExtraItemPicker();
+      renderStep3();
+      showToast(`Item "${newItem.name}" adicionado.`);
+    }
+
+    function addCustomExtraItem() {
+      const inp = document.getElementById('customExtraItemName');
+      if (!inp.value.trim()) return;
+      const room = getActiveRoom();
+      if (!room) return;
+      const newItem = createItemFromTemplate({ key: uid('custom'), name: inp.value.trim(), testable: true, material: '' });
+      room.items.push(newItem);
+      expandedItemIds = new Set([newItem.id]);
+      inp.value = '';
+      saveState();
+      closeExtraItemPicker();
+      renderStep3();
+    }
+
+    function deleteExtraItem(itemId) {
+      const room = getActiveRoom();
+      if (!room) return;
+      room.items = room.items.filter(i => i.id !== itemId);
+      saveState();
+      renderStep3();
+    }
+
+    /* =========================================================================
+       9. TELA 4: REVISÃO FOTO A FOTO, LOCALIZAÇÃO & LAUDO PADRÃO INOVARE
+       ========================================================================= */
+    function renderStep4() {
+      renderPhotoReviewList();
+      renderLocationBlock();
+      renderLaudoPreview();
+    }
+
+    function renderPhotoReviewList() {
+      const container = document.getElementById('photoReviewList');
+      const allPhotos = [];
+      state.rooms.forEach(room => {
+        room.items.forEach(item => {
+          item.photos.forEach(ph => allPhotos.push({ room, item, ph }));
+        });
+      });
+
+      const confirmed = allPhotos.filter(x => x.ph.confirmed).length;
+      document.getElementById('reviewConfirmedCount').textContent = `${confirmed} / ${allPhotos.length} confirmadas`;
+
+      if (allPhotos.length === 0) {
+        container.innerHTML = `<div class="card p-4 text-xs text-navy/65 text-center">Nenhuma foto enviada ainda. Você já pode gerar o laudo textual abaixo ou voltar para fotografar.</div>`;
+        return;
+      }
+
+      container.innerHTML = allPhotos.map(({ room, item, ph }, idx) => `
+        <div class="card p-3.5 flex gap-3 items-start ${ph.confirmed ? 'border-skyapp/50' : ''}">
+          <div class="relative w-24 h-24 shrink-0 rounded-xl overflow-hidden bg-ice">
+            <img src="${ph.dataUrl}" alt="${escapeHtml(item.name)}" class="w-full h-full object-cover" />
+            <span class="stamp-badge" style="font-size:8px">${escapeHtml(ph.timestamp.split(' ')[1] || ph.timestamp)}</span>
+          </div>
+          <div class="flex-1 min-w-0 space-y-2">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="text-[10px] font-bold text-skyapp truncate">${escapeHtml(room.name)} • Foto ${idx + 1}</div>
+                <div class="text-xs font-extrabold text-navy truncate">${escapeHtml(item.name)}</div>
+              </div>
+              <button onclick="toggleConfirmPhoto('${room.id}', '${item.id}', '${ph.id}')" class="shrink-0 chip ${ph.confirmed ? 'active' : ''} px-2.5 py-1 rounded-lg text-[11px]">
+                ${ph.confirmed ? 'Confirmada ✓' : 'Confirmar'}
+              </button>
+            </div>
+            <div class="grid grid-cols-2 gap-1.5">
+              <input type="text" class="input-clean text-xs py-1.5" value="${escapeHtml(item.color)}" placeholder="Cor" oninput="editFromReview('${room.id}', '${item.id}', 'color', this.value)" />
+              <input type="text" class="input-clean text-xs py-1.5" value="${escapeHtml(item.state)}" placeholder="Estado" oninput="editFromReview('${room.id}', '${item.id}', 'state', this.value)" />
+            </div>
+            ${item.issuesEnabled && item.issues.length > 0 ? `
+              <div class="text-[11px] bg-ice px-2 py-1 rounded-lg text-navy font-semibold">
+                Requer atenção: ${escapeHtml(item.issues.join('; '))}
+              </div>
+            ` : ''}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function toggleConfirmPhoto(roomId, itemId, photoId) {
+      const room = state.rooms.find(r => r.id === roomId);
+      const item = room && room.items.find(i => i.id === itemId);
+      const ph = item && item.photos.find(p => p.id === photoId);
+      if (!ph) return;
+      ph.confirmed = !ph.confirmed;
+      saveState();
+      renderPhotoReviewList();
+    }
+
+    function editFromReview(roomId, itemId, field, value) {
+      const room = state.rooms.find(r => r.id === roomId);
+      const item = room && room.items.find(i => i.id === itemId);
+      if (!item) return;
+      item[field] = value;
+      saveState();
+      renderLaudoPreview();
+    }
+
+    // Plugin de Localização Híbrido (Online via GPS ou Offline Manual)
+    function renderLocationBlock() {
+      const pill = document.getElementById('locStatusPill');
+      const skipBtn = document.getElementById('btnSkipGPS');
+      const addrInput = document.getElementById('locAddressInput');
+      const coords = document.getElementById('locCoordsDisplay');
+
+      addrInput.value = state.location.address || '';
+      skipBtn.classList.toggle('active', state.location.mode === 'offline');
+
+      if (state.location.mode === 'online') {
+        pill.textContent = 'Validado (GPS)';
+        pill.className = 'text-[11px] font-bold px-2.5 py-1 rounded-lg bg-skyapp text-white';
+        coords.textContent = `Coordenadas: ${state.location.lat}, ${state.location.lng} • ${state.location.timestamp}`;
+      } else if (state.location.mode === 'offline') {
+        pill.textContent = 'Modo Offline';
+        pill.className = 'text-[11px] font-bold px-2.5 py-1 rounded-lg bg-navy text-white';
+        coords.textContent = 'Validação online dispensada pelo vistoriador (preenchimento manual offline).';
+      } else {
+        pill.textContent = 'Pendente';
+        pill.className = 'text-[11px] font-bold px-2.5 py-1 rounded-lg bg-ice text-navy';
+        coords.textContent = '';
+      }
+    }
+
+    function saveLocationManual() {
+      state.location.address = document.getElementById('locAddressInput').value;
+      if (state.location.mode === 'pending' && state.location.address.trim()) {
+        state.location.mode = 'offline';
+      }
+      saveState();
+      renderLocationBlock();
+      renderLaudoPreview();
+    }
+
+    function toggleOfflineLocation() {
+      state.location.mode = 'offline';
+      state.location.timestamp = formatFullDateTime(new Date());
+      saveState();
+      renderLocationBlock();
+      renderLaudoPreview();
+      showToast('Validação online pulada (Modo Offline).');
+    }
+
+    function validateGPSLocation() {
+      if (!navigator.geolocation) {
+        showToast('GPS indisponível. Use o Modo Offline.');
+        return;
+      }
+      showToast('Obtendo localização GPS...');
+      navigator.geolocation.getCurrentPosition(async (pos) => {
+        const lat = pos.coords.latitude.toFixed(6);
+        const lng = pos.coords.longitude.toFixed(6);
+        state.location.mode = 'online';
+        state.location.lat = lat;
+        state.location.lng = lng;
+        state.location.timestamp = formatFullDateTime(new Date());
+
+        try {
+          const resp = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}`);
+          if (resp.ok) {
+            const data = await resp.json();
+            if (data && data.display_name) {
+              state.location.address = data.display_name;
+            }
+          }
+        } catch (e) {
+          if (!state.location.address) state.location.address = `Lat ${lat}, Lng ${lng}`;
+        }
+        saveState();
+        renderLocationBlock();
+        renderLaudoPreview();
+        showToast('Localização validada com sucesso!');
+      }, () => {
+        showToast('Sem sinal ou permissão de GPS. Você pode usar o Modo Offline.');
+      }, { enableHighAccuracy: true, timeout: 10000 });
+    }
+
+    // Monta frase oficial no padrão Inovare
+    function buildItemSentence(item) {
+      const parts = [item.state || 'Em bom estado'];
+      if (item.material) parts.push(item.material);
+      if (item.color) parts.push(`na cor ${item.color}`);
+      if (item.testable && item.functional && item.functional !== 'Funcional') {
+        parts.push(`(${item.functional.toLowerCase()})`);
+      }
+      if (item.hasRodapeField) {
+        parts.push(item.hasRodape ? `com rodapé ${item.rodapeDesc || ''}`.trim() : 'sem rodapé');
+      }
+      if (item.extraType === 'armario') {
+        const sub = [item.armarioPortas, item.armarioGavetas].filter(Boolean).join(', ');
+        if (sub) parts.push(sub);
+      }
+      let sentence = parts.join(', ') + '.';
+      if (item.description) sentence += ` ${item.description}`;
+      return sentence;
+    }
+
+    function renderLaudoPreview() {
+      const area = document.getElementById('laudoPrintArea');
+      const totalItems = state.rooms.reduce((a, r) => a + r.items.length, 0);
+      const totalPhotos = state.rooms.reduce((a, r) => a + getRoomPhotoCount(r), 0);
+      const totalIssues = state.rooms.reduce((a, r) => a + getRoomIssueCount(r), 0);
+
+      area.innerHTML = `
+        <!-- Cabeçalho do Laudo -->
+        <div class="flex items-center justify-between border-b-2 border-navy pb-4">
+          <div class="flex items-center gap-3">
+            <svg width="46" height="38" viewBox="0 0 120 96" fill="none"><path d="M28 78C15.8 78 6 68.5 6 56.8C6 46.8 13.2 38.4 22.8 36.2C24.8 24.4 35.1 15.5 47.5 15.5C50.9 15.5 54.1 16.2 57.1 17.4C62.2 10.5 70.4 6 79.7 6C95.2 6 107.8 18.5 107.8 34C107.8 35.4 107.7 36.8 107.5 38.1C113.7 41.4 118 47.9 118 55.4C118 67.9 107.9 78 95.4 78H28Z" fill="#E0F2FE" stroke="#153252" stroke-width="5.5"/><circle cx="48" cy="48" r="4.8" fill="#153252"/><circle cx="74" cy="48" r="4.8" fill="#153252"/><path d="M53 55C55.5 61.5 66.5 61.5 69 55" stroke="#153252" stroke-width="4.2" stroke-linecap="round"/></svg>
+            <div>
+              <div class="font-brand font-black text-xl text-navy">IA Vistorias</div>
+              <div class="text-xs font-semibold text-navy/70">RELATÓRIO DE VISTORIA DE ${escapeHtml((state.meta.tipo || 'Entrada').toUpperCase())}</div>
+            </div>
+          </div>
+          <div class="text-right text-xs">
+            <div class="font-extrabold text-navy">${escapeHtml(state.meta.numero || '#0000')}</div>
+            <div class="text-navy/65">${escapeHtml(state.meta.dataHora)}</div>
+          </div>
+        </div>
+
+        <!-- Identificação -->
+        <div class="grid grid-cols-2 gap-2 text-xs bg-ice p-3.5 rounded-xl">
+          <div><strong>Imóvel:</strong> ${escapeHtml(state.meta.identificacao || 'Não informado')}</div>
+          <div><strong>Vistoriador(a):</strong> ${escapeHtml(state.meta.vistoriador || 'Não informado')}</div>
+          <div><strong>Empresa:</strong> ${escapeHtml(state.meta.imobiliaria || 'IA Vistorias')}</div>
+          <div><strong>Limpeza:</strong> ${escapeHtml(state.meta.checklist.limpeza)}</div>
+          <div class="col-span-2">
+            <strong>Verificações:</strong>
+            ${state.meta.checklist.hidraulico ? '☑ Hidráulica OK' : '☐ Hidráulica'} •
+            ${state.meta.checklist.eletrico ? '☑ Elétrica OK' : '☐ Elétrica'} •
+            ${state.meta.checklist.pinturaNova ? '☑ Pintura nova' : '☐ Pintura usada'}
+          </div>
+          <div class="col-span-2">
+            <strong>Localização:</strong> ${escapeHtml(state.location.address || 'Não informada')}
+            ${state.location.mode === 'online' ? ` (GPS validado: ${state.location.lat}, ${state.location.lng})` : ' (Modo offline)'}
+          </div>
+        </div>
+
+        <!-- Fachada -->
+        ${state.meta.facadePhoto ? `
+          <div class="avoid-break space-y-1.5">
+            <div class="text-xs font-extrabold uppercase tracking-wider text-navy">Foto da Fachada</div>
+            <div class="relative inline-block w-full max-w-sm rounded-xl overflow-hidden border border-navy/15">
+              <img src="${state.meta.facadePhoto.dataUrl}" class="w-full h-44 object-cover" />
+              <span class="stamp-badge">${escapeHtml(state.meta.facadePhoto.timestamp)}</span>
+            </div>
+          </div>
+        ` : ''}
+
+        <!-- Resumo Numérico -->
+        <div class="grid grid-cols-4 gap-2 text-center">
+          <div class="bg-ice p-2.5 rounded-xl"><div class="text-lg font-black">${state.rooms.length}</div><div class="text-[10px] font-bold uppercase text-navy/65">Ambientes</div></div>
+          <div class="bg-ice p-2.5 rounded-xl"><div class="text-lg font-black">${totalItems}</div><div class="text-[10px] font-bold uppercase text-navy/65">Itens</div></div>
+          <div class="bg-ice p-2.5 rounded-xl"><div class="text-lg font-black">${totalPhotos}</div><div class="text-[10px] font-bold uppercase text-navy/65">Fotos</div></div>
+          <div class="bg-ice p-2.5 rounded-xl"><div class="text-lg font-black">${totalIssues}</div><div class="text-[10px] font-bold uppercase text-navy/65">Atenção</div></div>
+        </div>
+
+        <!-- Ambientes e Itens -->
+        <div class="space-y-5">
+          ${state.rooms.length === 0 ? `<p class="text-xs text-navy/60">Nenhum ambiente registrado.</p>` : state.rooms.map((room, rIdx) => `
+            <div class="space-y-3 border-t border-navy/15 pt-4">
+              <div class="flex items-center justify-between">
+                <h3 class="text-base font-extrabold text-navy">${rIdx + 1}. ${escapeHtml(room.name)}</h3>
+                <span class="text-[11px] font-semibold text-navy/65">${room.items.length} itens • ${getRoomPhotoCount(room)} fotos</span>
+              </div>
+              ${room.items.map((item, iIdx) => `
+                <div class="avoid-break space-y-1.5 pl-2 border-l-2 border-skyapp/40">
+                  <div class="text-xs font-extrabold text-navy">${rIdx + 1}.${iIdx + 1} ${escapeHtml(item.name)}</div>
+                  <p class="text-xs text-navy/85 leading-relaxed">${escapeHtml(buildItemSentence(item))}</p>
+                  ${item.issuesEnabled && item.issues.length > 0 ? `
+                    <div class="bg-ice rounded-lg p-2 text-xs">
+                      <div class="font-extrabold text-navy">Requer atenção:</div>
+                      ${item.issues.map((iss, k) => `<div>${k + 1}. ${escapeHtml(iss)}</div>`).join('')}
+                    </div>
+                  ` : ''}
+                  ${item.photos.length > 0 ? `
+                    <div class="grid grid-cols-3 gap-1.5 pt-1">
+                      ${item.photos.map(ph => `
+                        <div class="relative rounded-lg overflow-hidden border border-navy/10">
+                          <img src="${ph.dataUrl}" class="w-full h-24 object-cover" />
+                          <span class="stamp-badge" style="font-size:8px">${escapeHtml(ph.timestamp)}</span>
+                        </div>
+                      `).join('')}
+                    </div>
+                  ` : ''}
+                </div>
+              `).join('')}
+            </div>
+          `).join('')}
+        </div>
+
+        <!-- Termo Legal Resumido no Rodapé -->
+        <div class="border-t border-navy/15 pt-3 text-[10px] text-navy/65 leading-relaxed">
+          <strong>TERMO LEGAL (Lei nº 8.245/91):</strong> Laudo de vistoria descritivo e comparativo para registro fiel do estado de conservação e funcionamento aparente do imóvel na data indicada, integrando todas as fotografias anexas como prova documental. Não abrange vícios ocultos ou estruturas de difícil acesso.
+        </div>
+      `;
+    }
+
+    function copyReportText() {
+      const lines = [];
+      lines.push(`IA VISTORIAS — RELATÓRIO DE VISTORIA DE ${(state.meta.tipo || 'Entrada').toUpperCase()}`);
+      lines.push(`Número: ${state.meta.numero} | Imóvel: ${state.meta.identificacao || 'Não informado'}`);
+      lines.push(`Vistoriador(a): ${state.meta.vistoriador || 'Não informado'} | Data: ${state.meta.dataHora}`);
+      lines.push(`Localização: ${state.location.address || 'Não informada'} (${state.location.mode === 'online' ? `GPS ${state.location.lat}, ${state.location.lng}` : 'Modo Offline'})`);
+      lines.push(`Limpeza: ${state.meta.checklist.limpeza}`);
+      lines.push('');
+
+      state.rooms.forEach((room, rIdx) => {
+        lines.push(`=== ${rIdx + 1}. ${room.name.toUpperCase()} ===`);
+        room.items.forEach((item, iIdx) => {
+          lines.push(`${rIdx + 1}.${iIdx + 1} ${item.name}`);
+          lines.push(buildItemSentence(item));
+          if (item.issuesEnabled && item.issues.length > 0) {
+            lines.push('Requer atenção:');
+            item.issues.forEach((iss, k) => lines.push(`  ${k + 1}. ${iss}`));
+          }
+          lines.push('');
+        });
+      });
+
+      const text = lines.join('\n');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text)
+          .then(() => showToast('Laudo copiado para a área de transferência!'))
+          .catch(() => showToast('Não foi possível copiar automaticamente.'));
+      } else {
+        showToast('Use o botão Imprimir / PDF neste navegador.');
+      }
+    }
+
+    /* =========================================================================
+       10. EXEMPLO RÁPIDO & RESET
+       ========================================================================= */
+    function loadSampleInspection() {
+      state = createDefaultState();
+      state.meta.numero = '#21118';
+      state.meta.identificacao = 'Apto 42 — Dormitório Teste (Valinhos/SP)';
+      state.meta.vistoriador = 'Equipe IA Vistorias';
+      state.location.mode = 'offline';
+      state.location.address = 'Rua Treze de Maio, 635 — Valinhos/SP';
+
+      const quarto = {
+        id: uid('room'),
+        name: 'Dormitório (1)',
+        items: BASE_ITEMS_TEMPLATE.map(createItemFromTemplate)
+      };
+      quarto.items[0].color = 'marrom / amadeirada';
+      quarto.items[0].hasRodape = true;
+      quarto.items[0].rodapeDesc = 'em MDF, na cor marrom';
+      quarto.items[0].issuesEnabled = true;
+      quarto.items[0].issues = ['Rodapé com escoriações'];
+
+      quarto.items[1].state = 'Pintura nova';
+      quarto.items[1].color = 'branca';
+
+      quarto.items[2].state = 'Pintura usada';
+      quarto.items[2].color = 'branca';
+
+      quarto.items[6].color = 'marrom';
+      quarto.items[6].issuesEnabled = true;
+      quarto.items[6].issues = ['Porta com riscos e escoriações'];
+
+      state.rooms = [quarto];
+      activeRoomId = quarto.id;
+      expandedItemIds = new Set([quarto.items[0].id]);
+      saveState();
+      showToast('Exemplo carregado! Veja o cômodo ou o laudo final.');
+      goStep(3);
+    }
+
+    function resetAllConfirm() {
+      openConfirmModal('Iniciar nova vistoria?', 'Isso limpará os ambientes e fotos da vistoria atual (o modelo best.onnx salvo em cache continuará mantido).', () => {
+        state = createDefaultState();
+        activeRoomId = null;
+        expandedItemIds = new Set();
+        saveState();
+        goStep(1);
+        showToast('Nova vistoria iniciada.');
+      });
+    }
+
+    /* =========================================================================
+       11. INICIALIZAÇÃO SEGURA
+       ========================================================================= */
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      goStep(1);
+      initOnnxRuntime();
     });
 
-    document.getElementById('btnCopiar').addEventListener('click', async () => {
-      await navigator.clipboard.writeText(document.getElementById('listaTexto').textContent);
-      alert('Lista copiada! Agora pode colar no chat.');
+    window.addEventListener('load', () => {
+      initOnnxRuntime();
     });
   </script>
+
+  <!-- ONNX Runtime Web assíncrono para rodar o best.onnx 100% offline -->
+  <script async src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.19.2/dist/ort.min.js" onload="window.initOnnxRuntime && window.initOnnxRuntime()"></script>
 </body>
 </html>
