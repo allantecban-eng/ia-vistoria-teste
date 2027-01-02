@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#153252" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
   <title>IA Vistorias — Laudos e Vistorias com IA Preditiva</title>
+  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Nunito -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Nunito:wght@800;900&display=swap" rel="stylesheet" />
@@ -28,135 +28,148 @@
     };
   </script>
   <style>
-    :root { --navy: #153252; --sky: #0284C7; --white: #FFFFFF; --ice: #F1F5F9; }
-    body { background: var(--ice); color: var(--navy); font-family: 'Inter', system-ui, sans-serif; }
-    .card { background: #fff; border-radius: 16px; box-shadow: 0 2px 10px rgba(21,50,82,.06); border: 1px solid rgba(21,50,82,.08); }
-    .chip { border: 1.5px solid rgba(21,50,82,.15); background: #fff; color: var(--navy); transition: all .15s ease; }
-    .chip.active { background: var(--sky); border-color: var(--sky); color: #fff; }
+    :root {
+      --navy: #153252;
+      --sky: #0284C7;
+      --white: #FFFFFF;
+      --ice: #F1F5F9;
+    }
+    body {
+      background-color: var(--ice);
+      color: var(--navy);
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+    .card {
+      background-color: var(--white);
+      border-radius: 16px;
+      box-shadow: 0 2px 10px rgba(21, 50, 82, 0.06);
+      border: 1px solid rgba(21, 50, 82, 0.08);
+    }
     .avoid-break { break-inside: avoid; page-break-inside: avoid; }
+    .print-header, .print-footer { display: none; }
+    @page { size: A4; margin: 12mm; }
     @media print {
-      header, #bottomBar, #cameraOverlay, .no-print { display: none !important; }
-      body { background: #fff !important; }
+      header, #bottomBar, #cameraOverlay, #toast, .no-print { display: none !important; }
+      body { background: #fff !important; padding-bottom: 0 !important; }
       .card { box-shadow: none !important; border: none !important; }
       .print-page { page-break-after: always; }
+      .print-header {
+        display: flex !important;
+        align-items: center;
+        justify-content: space-between;
+        border-bottom: 1.5px solid #153252;
+        padding-bottom: 6px;
+        margin-bottom: 10px;
+      }
+      .print-footer {
+        display: flex !important;
+        align-items: center;
+        justify-content: space-between;
+        border-top: 1px solid rgba(21,50,82,.25);
+        padding-top: 6px;
+        margin-top: 12px;
+        font-size: 9px;
+        color: #153252;
+      }
     }
   </style>
 </head>
 <body class="min-h-screen pb-24">
 
   <!-- ===================== CABEÇALHO LIMPO ===================== -->
-  <header class="sticky top-0 z-30 bg-white border-b border-navy/10 shadow-sm no-print">
-    <div class="max-w-2xl mx-auto px-3 pt-2.5 pb-2 flex items-center justify-between gap-2">
-      <div class="flex items-center gap-2">
-        <svg width="36" height="28" viewBox="0 0 120 96" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Logo IA Vistorias">
-          <path d="M28 78C15.8 78 6 68.5 6 56.8C6 46.8 13.2 38.4 22.8 36.2C24.8 24.4 35.1 15.5 47.5 15.5C50.9 15.5 54.1 16.2 57.1 17.4C62.2 10.5 70.4 6 79.7 6C95.2 6 107.8 18.5 107.8 34C107.8 35.4 107.7 36.8 107.5 38.1C113.7 41.4 118 47.9 118 55.4C118 67.9 107.9 78 95.4 78H28Z" fill="#E0F2FE" stroke="#153252" stroke-width="5.5" stroke-linejoin="round"/>
-          <path d="M16 62C19 70 25 74 34 74H93C103 74 112 67 113 56C108 64 100 67 90 67H34C25 67 20 65 16 62Z" fill="#BAE6FD"/>
-          <circle cx="48" cy="48" r="4.8" fill="#153252"/><circle cx="74" cy="48" r="4.8" fill="#153252"/>
-          <path d="M53 55C55.5 61.5 66.5 61.5 69 55" stroke="#153252" stroke-width="4.2" stroke-linecap="round"/>
-        </svg>
-        <div>
-          <div class="font-brand font-black text-base text-navy leading-none">IA Vistorias</div>
-          <div class="text-[11px] font-medium text-navy/65 flex items-center gap-1.5 mt-0.5">
-            <span class="inline-block w-2 h-2 rounded-full bg-skyapp"></span>
-            <span>IA Offline Ativa</span>
-            <span class="text-[10px] font-bold text-skyapp">• v5.1</span>
+  <header class="sticky top-0 z-30 bg-white border-b border-navy/10 shadow-sm">
+    <div class="max-w-3xl mx-auto px-4 py-3 space-y-2">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <svg width="36" height="28" viewBox="0 0 120 96" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Logo IA Vistorias">
+            <path d="M28 78C15.8 78 6 68.5 6 56.8C6 46.8 13.2 38.4 22.8 36.2C24.8 24.4 35.1 15.5 47.5 15.5C50.9 15.5 54.1 16.2 57.1 17.4C62.2 10.5 70.4 6 79.7 6C95.2 6 107.8 18.5 107.8 34C107.8 35.4 107.7 36.8 107.5 38.1C113.7 41.4 118 47.9 118 55.4C118 67.9 107.9 78 95.4 78H28Z" fill="#E0F2FE" stroke="#153252" stroke-width="5.5" stroke-linejoin="round"/>
+            <path d="M16 62C19 70 25 74 34 74H93C103 74 112 67 113 56C108 64 100 67 90 67H34C25 67 20 65 16 62Z" fill="#BAE6FD"/>
+            <circle cx="48" cy="48" r="4.8" fill="#153252"/><circle cx="74" cy="48" r="4.8" fill="#153252"/>
+            <path d="M53 55C55.5 61.5 66.5 61.5 69 55" stroke="#153252" stroke-width="4.2" stroke-linecap="round"/>
+          </svg>
+          <div>
+            <div class="font-brand font-black text-base text-navy leading-none">IA Vistorias</div>
+            <div class="flex items-center gap-1.5 text-[11px] font-semibold text-navy/65 mt-0.5">
+              <span class="inline-block w-2 h-2 rounded-full bg-skyapp"></span>
+              <span>IA Offline Ativa</span>
+              <span class="text-[10px] font-bold text-skyapp">• v5.4</span>
+            </div>
           </div>
         </div>
+        <div class="flex items-center gap-1.5">
+          <button onclick="resetNewVistoria()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-ice text-navy border border-navy/10">↻ Nova</button>
+        </div>
       </div>
-      <div class="flex items-center gap-1.5">
-        <button onclick="exportarBackup()" title="Salvar backup offline" class="px-2.5 py-1.5 rounded-xl bg-ice text-navy hover:bg-navy/10 text-[11px] font-bold">💾 Backup</button>
-        <button onclick="resetarVistoria()" title="Nova vistoria limpa" class="px-2.5 py-1.5 rounded-xl bg-ice text-navy hover:bg-navy/10 text-[11px] font-bold">↻ Nova</button>
-      </div>
-    </div>
-
-    <div class="max-w-2xl mx-auto px-3 pb-2.5">
-      <div class="bg-navy text-white rounded-xl px-3 py-1.5 text-center text-[11px] font-bold tracking-wide shadow-sm">
+      <!-- Banner Institucional -->
+      <div class="bg-navy text-white text-center text-[11px] font-extrabold py-1.5 rounded-xl tracking-wide">
         Laudos e Vistorias com <span class="text-sky-300">IA Preditiva</span>
       </div>
     </div>
   </header>
 
-  <main class="max-w-2xl mx-auto px-3 pt-4 space-y-4">
-    <section id="page1" class="space-y-4"></section>
-    <section id="page2" class="space-y-4 hidden"></section>
-  </main>
+  <!-- ===================== CONTEÚDO PRINCIPAL ===================== -->
+  <main id="appMain" class="max-w-3xl mx-auto px-4 pt-4 space-y-4"></main>
 
-  <!-- Toast / Mensagem -->
-  <div id="toastBox" class="fixed top-20 left-1/2 -translate-x-1/2 z-[70] hidden px-4 py-2.5 rounded-xl bg-navy text-white text-xs font-bold shadow-lg max-w-[92vw] text-center"></div>
+  <!-- ===================== BARRA INFERIOR FIXA ===================== -->
+  <nav id="bottomBar" class="fixed bottom-0 inset-x-0 z-30 bg-white border-t border-navy/10 shadow-lg">
+    <div id="bottomBarInner" class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-2"></div>
+  </nav>
 
-  <!-- Barra Inferior Fixa -->
-  <div id="bottomBar" class="fixed bottom-0 inset-x-0 bg-white border-t border-navy/10 px-3 py-2.5 z-20 no-print">
-    <div class="max-w-2xl mx-auto flex items-center justify-between gap-2" id="bottomBarContent"></div>
-  </div>
-
-  <!-- ===================== CÂMERA CONTÍNUA EM TELA CHEIA (NÃO FECHA A CADA FOTO!) ===================== -->
-  <div id="cameraOverlay" class="fixed inset-0 z-[60] bg-black hidden flex-col justify-between no-print">
-    <!-- Topo da câmera -->
-    <div class="p-3 bg-gradient-to-b from-black/80 to-transparent flex items-center justify-between gap-2 text-white">
+  <!-- ===================== CÂMERA CONTÍNUA FULLSCREEN ===================== -->
+  <div id="cameraOverlay" class="hidden fixed inset-0 z-50 bg-black flex flex-col justify-between">
+    <div class="p-3 flex items-center justify-between gap-2 bg-gradient-to-b from-black/80 to-transparent text-white">
       <div>
-        <div id="camRoomTitle" class="text-sm font-extrabold leading-none">Ambiente</div>
-        <div id="camCounter" class="text-[11px] text-sky-300 font-bold mt-1">0 foto(s) nesta sessão</div>
+        <div id="camRoomTitle" class="text-sm font-extrabold">Ambiente</div>
+        <div id="camCounter" class="text-[11px] text-white/80">0 foto(s) nesta sessão</div>
       </div>
-      <button onclick="closeContinuousCamera()" class="px-3.5 py-2 rounded-xl bg-skyapp text-white text-xs font-extrabold">✓ Concluir Fotos</button>
+      <button onclick="closeContinuousCamera()" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-extrabold">✓ Concluir Fotos</button>
     </div>
 
-    <!-- Vídeo ao vivo -->
     <div class="relative flex-1 flex items-center justify-center overflow-hidden">
       <video id="camVideo" autoplay playsinline muted class="w-full h-full object-cover"></video>
-      <div id="camFlash" class="absolute inset-0 bg-white opacity-0 pointer-events-none transition-opacity duration-150"></div>
       <div id="camLiveNote" class="hidden absolute bottom-3 left-3 right-3 bg-black/70 text-white text-xs font-semibold px-3 py-2 rounded-xl border border-white/20"></div>
     </div>
 
-    <!-- Controles inferiores da câmera -->
-    <div class="bg-black/90 px-3 pt-2.5 pb-5 space-y-2.5">
-      <!-- Seleção rápida de item (1 toque) -->
-      <div class="flex gap-1.5 overflow-x-auto pb-1" id="camQuickCats"></div>
+    <div class="p-3 space-y-2.5 bg-gradient-to-t from-black/95 via-black/85 to-transparent">
+      <!-- Barra rápida de categorias -->
+      <div id="camQuickCats" class="flex items-center gap-1.5 overflow-x-auto pb-1"></div>
 
-      <!-- Microfone contínuo + Disparo -->
-      <div class="flex items-center justify-around gap-3">
-        <button id="camMicBtn" onclick="toggleVoiceNote()" class="px-3.5 py-2.5 rounded-2xl text-xs font-extrabold bg-white/15 text-white border border-white/20">
-          🎤 Áudio Contínuo
+      <!-- Microfone contínuo (Gravar / Pausar / Retomar) + Disparo -->
+      <div class="flex items-center justify-around gap-2">
+        <button id="camMicBtn" onclick="toggleVoiceNote()" class="px-3 py-2.5 rounded-2xl text-[11px] font-extrabold bg-white/15 text-white border border-white/20">
+          🎤 Gravar Áudio
+        </button>
+
+        <button id="camPauseMicBtn" onclick="togglePauseVoice()" class="hidden px-3 py-2.5 rounded-2xl text-[11px] font-extrabold bg-amber-500 text-white border border-amber-200">
+          ⏸ Pausar
         </button>
 
         <button onclick="captureFromContinuousCamera()" class="w-16 h-16 rounded-full bg-white border-4 border-skyapp shadow-lg active:scale-90 transition flex items-center justify-center" aria-label="Tirar foto">
           <span class="w-12 h-12 rounded-full bg-skyapp"></span>
         </button>
 
-        <button onclick="closeContinuousCamera()" class="px-3.5 py-2.5 rounded-2xl text-xs font-extrabold bg-white/15 text-white border border-white/20">
+        <button onclick="closeContinuousCamera()" class="px-3 py-2.5 rounded-2xl text-[11px] font-extrabold bg-white/15 text-white border border-white/20">
           Sair
         </button>
       </div>
     </div>
   </div>
 
-  <!-- Modal Adicionar Ambiente -->
-  <div id="roomModal" class="fixed inset-0 bg-navy/50 z-50 hidden items-end sm:items-center justify-center p-3 no-print">
-    <div class="bg-white rounded-2xl w-full max-w-md p-4 space-y-3 max-h-[85vh] overflow-y-auto">
-      <div class="flex items-center justify-between">
-        <h3 class="text-sm font-extrabold text-navy">Adicionar Ambiente</h3>
-        <button onclick="closeRoomModal()" class="text-navy/60 font-bold text-sm px-2">✕</button>
-      </div>
-      <div class="grid grid-cols-2 gap-2" id="roomPresetList"></div>
-      <div class="flex gap-2 pt-1">
-        <input id="customRoomName" type="text" placeholder="Ou digite outro nome..." class="flex-1 px-3 py-2 rounded-xl bg-ice border border-navy/10 text-xs" />
-        <button onclick="addCustomRoom()" class="px-3 py-2 rounded-xl bg-navy text-white text-xs font-bold">Adicionar</button>
-      </div>
-    </div>
-  </div>
+  <!-- Toast de aviso (nunca usa alert) -->
+  <div id="toast" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-[60] bg-navy text-white text-xs font-bold px-4 py-2 rounded-xl shadow-xl"></div>
+
+  <!-- Inputs ocultos para upload / fachada / chaves / medidores -->
+  <input id="fileInputFachada" type="file" accept="image/*" capture="environment" class="hidden" onchange="handleSinglePhoto(event, 'fachadaFoto')" />
+  <input id="fileInputChaves" type="file" accept="image/*" capture="environment" class="hidden" onchange="handleSinglePhoto(event, 'chavesFoto')" />
+  <input id="fileInputAgua" type="file" accept="image/*" capture="environment" class="hidden" onchange="handleSinglePhoto(event, 'medidorAguaFoto')" />
+  <input id="fileInputLuz" type="file" accept="image/*" capture="environment" class="hidden" onchange="handleSinglePhoto(event, 'medidorLuzFoto')" />
+  <input id="fileInputGallery" type="file" accept="image/*" multiple class="hidden" onchange="handleGalleryUpload(event)" />
 
   <script>
     /* =========================================================================
-       BANCO OFFLINE (INDEXEDDB) — SEM LIMITE CURTO DE FOTOS
+       ESTADO GLOBAL & CONSTANTES (v5.4)
        ========================================================================= */
-    const DB_NAME = 'ia_vistorias_v5_db';
-    const STORE_NAME = 'kv';
-    const STATE_KEY = 'current_inspection';
-
-    const ROOM_PRESETS = [
-      'Sala', 'Sacada', 'Wc', 'Dormitório', 'Suíte',
-      'Cozinha', 'Área de serviço', 'Hall / Corredor', 'Garagem', 'Escritório', 'Área externa', 'Galpão'
-    ];
-
+    const STORAGE_KEY = 'ia_vistorias_v54_state';
     const STANDARD_ORDER = [
       'Parede',
       'Revestimento / Azulejo',
@@ -167,83 +180,109 @@
       'Tomadas / interruptores',
       'Porta, batentes e guarnições',
       'Janela',
+      'Bancada',
       'Pia',
       'Torneira',
       'Sifão',
       'Vaso sanitário',
       'Box',
       'Chuveiro',
+      'Nicho',
+      'Prateleira',
       'Armário / Gabinete',
       'Espelho',
+      'Papeleira / Porta-toalha',
+      'Saboneteira / Acessórios',
+      'Lixeira',
+      'Tapete',
       'Ralo / Registro',
       'Eletro / Climatização',
+      'Item / Geral (confirmar)',
       'Limpeza / Geral'
     ];
 
-    const COLOR_OPTIONS = ['branca','bege','cinza','marrom','preta','prata','azul','verde','amarela','lilás','vermelha'];
-    const ESTADO_OPTIONS = ['Em bom estado','Em bom estado e funcionando','Pintura nova','Pintura usada','Em regular estado','Em mau estado'];
+    const FUNCTIONAL_CATEGORIES = [
+      'Torneira', 'Chuveiro', 'Vaso sanitário', 'Luminária',
+      'Tomadas / interruptores', 'Eletro / Climatização'
+    ];
 
-    // Opcional: chave da API Gemini (se preenchida no app ou ambiente) para visão multimodal de alta precisão
-    const apiKey = "";
-    let state = defaultState();
-    let currentPage = 1;
-    let activeRoomId = null;
-    let viewMode = 'capture';
-    let isAnalyzing = false;
-
-    // Áudio contínuo (só para quando o usuário mandar parar!)
-    let pendingVoiceNote = '';
-    let wantListening = false;
-    let isListeningVoice = false;
-    let recognition = null;
-
-    // Câmera contínua
-    let camStream = null;
-    let camSessionCount = 0;
-    let camSelectedCat = 'Auto (IA / Voz)';
+    const ROOM_PRESETS = [
+      'Sala', 'Cozinha', 'Dormitório', 'Suíte', 'Wc', 'Lavabo',
+      'Área de serviço', 'Sacada / Varanda', 'Corredor', 'Garagem', 'Escritório', 'Área externa'
+    ];
 
     function defaultState() {
       return {
         meta: {
-          numero: '',
-          dataHora: new Date().toLocaleString('pt-BR'),
+          numero: '01',
           tipo: 'Entrada',
           modelo: 'Entrada Modelo',
-          mobiliado: 'Não',
+          dataHora: new Date().toLocaleString('pt-BR'),
           cliente: 'Inovare Vistorias Imob',
           endereco: '',
-          localizacao: 'Não validada (Opcional)',
+          mobiliado: 'Não',
           vistoriador: '',
-          fachadaFoto: '',
+          localizacao: 'Não validada (Opcional)',
+          chavesQtd: '',
+          chavesFoto: '',
           medidorAgua: '',
           medidorAguaFoto: '',
           medidorLuz: '',
           medidorLuzFoto: '',
-          chavesQtd: '',
-          chavesFoto: '',
-          obsFaxinado: true,
-          obsHidraulico: true,
-          obsEletrico: true,
-          obsPinturaNova: false
+          fachadaFoto: ''
         },
         rooms: []
       };
     }
 
+    let state = defaultState();
+    let currentPage = 1; // 1 = Capa, 2 = Ambientes/Fotos, 3 = Revisão/Laudo
+    let activeRoomId = null;
+
+    // Câmera Contínua
+    let camStream = null;
+    let camSessionCount = 0;
+    let camSelectedCat = 'Auto (IA / Voz)';
+
+    // Áudio contínuo (só para quando o usuário mandar parar ou pausar!)
+    let pendingVoiceNote = '';
+    let wantListening = false;
+    let isVoicePaused = false;
+    let isListeningVoice = false;
+    let recognition = null;
+
+    /* =========================================================================
+       UTILITÁRIOS & INDEXEDDB
+       ========================================================================= */
+    function uid() {
+      return 'id_' + Math.random().toString(36).slice(2, 9) + Date.now().toString(36);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    let toastTimer = null;
     function showToast(msg) {
-      const box = document.getElementById('toastBox');
-      box.textContent = msg;
-      box.classList.remove('hidden');
-      clearTimeout(window.__toastTimer);
-      window.__toastTimer = setTimeout(() => box.classList.add('hidden'), 3000);
+      const t = document.getElementById('toast');
+      if (!t) return;
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.add('hidden'), 2600);
     }
 
     function openDB() {
       return new Promise((resolve, reject) => {
-        const req = indexedDB.open(DB_NAME, 1);
+        if (!window.indexedDB) return reject(new Error('IndexedDB indisponível'));
+        const req = indexedDB.open('ia_vistorias_db', 1);
         req.onupgradeneeded = () => {
           const db = req.result;
-          if (!db.objectStoreNames.contains(STORE_NAME)) db.createObjectStore(STORE_NAME);
+          if (!db.objectStoreNames.contains('kv')) db.createObjectStore('kv');
         };
         req.onsuccess = () => resolve(req.result);
         req.onerror = () => reject(req.error);
@@ -253,108 +292,134 @@
     async function saveState() {
       try {
         const db = await openDB();
-        const tx = db.transaction(STORE_NAME, 'readwrite');
-        tx.objectStore(STORE_NAME).put(state, STATE_KEY);
-      } catch (e) {
-        console.warn('Erro ao salvar no IndexedDB:', e);
+        const tx = db.transaction('kv', 'readwrite');
+        tx.objectStore('kv').put(state, STORAGE_KEY);
+      } catch {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
       }
     }
 
     async function loadState() {
       try {
         const db = await openDB();
-        return await new Promise(resolve => {
-          const tx = db.transaction(STORE_NAME, 'readonly');
-          const req = tx.objectStore(STORE_NAME).get(STATE_KEY);
-          req.onsuccess = () => {
-            if (req.result) {
-              state = {
-                ...defaultState(),
-                ...req.result,
-                meta: { ...defaultState().meta, ...(req.result.meta || {}) },
-                rooms: req.result.rooms || []
-              };
-            }
-            resolve();
-          };
-          req.onerror = () => resolve();
+        const data = await new Promise((resolve) => {
+          const tx = db.transaction('kv', 'readonly');
+          const req = tx.objectStore('kv').get(STORAGE_KEY);
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => resolve(null);
         });
-      } catch {
+        if (data && data.meta) {
+          state = data;
+          return;
+        }
+      } catch {}
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) state = JSON.parse(raw);
+      } catch {}
+    }
+
+    function resetNewVistoria() {
+      state = defaultState();
+      currentPage = 1;
+      activeRoomId = null;
+      saveState();
+      render();
+      showToast('Nova vistoria iniciada.');
+    }
+
+    function sortByStandardOrder(media) {
+      return [...media].sort((a, b) => {
+        const ia = STANDARD_ORDER.indexOf(a.category);
+        const ib = STANDARD_ORDER.indexOf(b.category);
+        return (ia === -1 ? 999 : ia) - (ib === -1 ? 999 : ib);
+      });
+    }
+
+    /* =========================================================================
+       MOTOR DE ÁUDIO CONTÍNUO (GRAVAR / PAUSAR / RETOMAR / PARAR)
+       ========================================================================= */
+    function startRecognitionLoop() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        showToast('Reconhecimento de voz não suportado neste navegador.');
+        wantListening = false;
+        updateVoiceUI();
         return;
       }
-    }
-
-    function exportarBackup() {
       try {
-        const blob = new Blob([JSON.stringify(state)], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `backup_vistoria_${(state.meta.numero || 'sem_numero').replace(/[^a-zA-Z0-9_-]/g, '')}.json`;
-        a.click();
-        URL.revokeObjectURL(url);
-        showToast('Backup offline salvo com sucesso!');
+        recognition = new SR();
+        recognition.lang = 'pt-BR';
+        recognition.continuous = true;
+        recognition.interimResults = true;
+
+        recognition.onresult = (e) => {
+          let finalText = '';
+          let interimText = '';
+          for (let i = e.resultIndex; i < e.results.length; i++) {
+            const tr = e.results[i][0].transcript;
+            if (e.results[i].isFinal) finalText += tr + ' ';
+            else interimText += tr;
+          }
+          if (finalText) {
+            pendingVoiceNote = (pendingVoiceNote + ' ' + finalText).trim();
+          }
+          const camLiveNote = document.getElementById('camLiveNote');
+          if (camLiveNote) {
+            const display = (pendingVoiceNote + ' ' + interimText).trim();
+            if (display) {
+              camLiveNote.textContent = (isVoicePaused ? '⏸ ' : '🎤 ') + display;
+              camLiveNote.classList.remove('hidden');
+            }
+          }
+          const pageVoiceInput = document.getElementById('pageVoiceInput');
+          if (pageVoiceInput && document.activeElement !== pageVoiceInput) {
+            pageVoiceInput.value = (pendingVoiceNote + ' ' + interimText).trim();
+          }
+        };
+
+        recognition.onerror = () => {
+          isListeningVoice = false;
+        };
+
+        // Reinicia automaticamente se o navegador der pausa de silêncio
+        recognition.onend = () => {
+          isListeningVoice = false;
+          if (wantListening && !isVoicePaused) {
+            setTimeout(() => {
+              if (wantListening && !isVoicePaused) {
+                try { startRecognitionLoop(); } catch {}
+              }
+            }, 250);
+          } else {
+            updateVoiceUI();
+          }
+        };
+
+        recognition.start();
+        isListeningVoice = true;
+        updateVoiceUI();
       } catch {
-        showToast('Não foi possível exportar o backup.');
+        isListeningVoice = false;
+        updateVoiceUI();
       }
     }
 
-    async function resetarVistoria() {
-      stopVoiceHard();
-      state = defaultState();
-      activeRoomId = null;
-      viewMode = 'capture';
-      pendingVoiceNote = '';
-      await saveState();
-      goPage(1);
-      showToast('Nova vistoria limpa iniciada.');
-    }
-
-    function escapeHtml(s) {
-      return String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
-    }
-
-    function uid() {
-      return 'id_' + Math.random().toString(36).slice(2, 10);
-    }
-
-    /* =========================================================================
-       GPS / VALIDAÇÃO DE LOCALIZAÇÃO (OPCIONAL)
-       ========================================================================= */
-    function validarGPS() {
-      if (!navigator.geolocation) {
-        state.meta.localizacao = 'GPS indisponível no aparelho';
-        saveState(); renderPage1(); return;
+    function toggleVoiceNote() {
+      if (wantListening) {
+        stopVoiceHard();
+        showToast('Gravação encerrada.');
+      } else {
+        wantListening = true;
+        isVoicePaused = false;
+        startRecognitionLoop();
+        showToast('Áudio contínuo ligado!');
       }
-      state.meta.localizacao = 'Obtendo coordenadas...';
-      renderPage1();
-      navigator.geolocation.getCurrentPosition(
-        pos => {
-          const lat = pos.coords.latitude.toFixed(5);
-          const lng = pos.coords.longitude.toFixed(5);
-          state.meta.localizacao = `GPS Validado: ${lat}, ${lng}`;
-          saveState(); renderPage1();
-          showToast('Localização validada via GPS!');
-        },
-        () => {
-          state.meta.localizacao = 'Offline / Sem sinal GPS';
-          saveState(); renderPage1();
-          showToast('Sem sinal GPS — seguindo offline.');
-        },
-        { enableHighAccuracy: true, timeout: 8000 }
-      );
     }
 
-    function usarOfflineGPS() {
-      state.meta.localizacao = 'Validado manualmente (Modo Offline)';
-      saveState(); renderPage1();
-    }
-
-    /* =========================================================================
-       ÁUDIO CONTÍNUO (ININTERRUPTO — SÓ PARA QUANDO VOCÊ MANDAR PARAR)
-       ========================================================================= */
     function stopVoiceHard() {
       wantListening = false;
+      isVoicePaused = false;
       isListeningVoice = false;
       if (recognition) {
         try { recognition.onend = null; recognition.stop(); } catch {}
@@ -362,258 +427,76 @@
       updateVoiceUI();
     }
 
+    function togglePauseVoice() {
+      if (!wantListening) return;
+      isVoicePaused = !isVoicePaused;
+      if (isVoicePaused) {
+        if (recognition) {
+          try { recognition.onend = null; recognition.stop(); } catch {}
+        }
+        isListeningVoice = false;
+        showToast('Áudio pausado. Toque em Retomar quando quiser.');
+      } else {
+        startRecognitionLoop();
+        showToast('Áudio retomado!');
+      }
+      updateVoiceUI();
+    }
+
     function updateVoiceUI() {
       const camMicBtn = document.getElementById('camMicBtn');
+      const camPauseMicBtn = document.getElementById('camPauseMicBtn');
       const camLiveNote = document.getElementById('camLiveNote');
       if (camMicBtn) {
         camMicBtn.className = wantListening
-          ? 'px-3.5 py-2.5 rounded-2xl text-xs font-extrabold bg-red-600 text-white animate-pulse border border-red-300'
-          : 'px-3.5 py-2.5 rounded-2xl text-xs font-extrabold bg-white/15 text-white border border-white/20';
-        camMicBtn.textContent = wantListening ? '⏹ Parar Áudio' : '🎤 Áudio Contínuo';
+          ? 'px-3 py-2.5 rounded-2xl text-[11px] font-extrabold bg-red-600 text-white border border-red-300'
+          : 'px-3 py-2.5 rounded-2xl text-[11px] font-extrabold bg-white/15 text-white border border-white/20';
+        camMicBtn.textContent = wantListening ? '⏹ Parar' : '🎤 Gravar Áudio';
+      }
+      if (camPauseMicBtn) {
+        if (wantListening) {
+          camPauseMicBtn.classList.remove('hidden');
+          camPauseMicBtn.textContent = isVoicePaused ? '▶ Retomar' : '⏸ Pausar';
+        } else {
+          camPauseMicBtn.classList.add('hidden');
+        }
       }
       if (camLiveNote) {
         if (pendingVoiceNote.trim()) {
-          camLiveNote.textContent = '🎤 ' + pendingVoiceNote.trim();
+          camLiveNote.textContent = (isVoicePaused ? '⏸ ' : '🎤 ') + pendingVoiceNote.trim();
           camLiveNote.classList.remove('hidden');
         } else {
           camLiveNote.classList.add('hidden');
         }
       }
-      if (currentPage === 2 && viewMode === 'capture') {
-        const pageMicBtn = document.getElementById('pageMicBtn');
-        const pageVoiceInput = document.getElementById('pageVoiceInput');
-        if (pageMicBtn) {
-          pageMicBtn.className = wantListening
-            ? 'px-3 py-1.5 rounded-xl text-xs font-bold bg-red-600 text-white animate-pulse'
-            : 'px-3 py-1.5 rounded-xl text-xs font-bold bg-navy text-white';
-          pageMicBtn.textContent = wantListening ? '⏹ Parar gravação' : '🎤 Gravar contínuo';
-        }
-        if (pageVoiceInput && document.activeElement !== pageVoiceInput) {
-          pageVoiceInput.value = pendingVoiceNote;
-        }
-      }
-    }
-
-    function startRecognitionLoop() {
-      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SpeechRec) {
-        showToast('Reconhecimento de voz não disponível neste navegador.');
-        wantListening = false;
-        updateVoiceUI();
-        return;
-      }
-      recognition = new SpeechRec();
-      recognition.lang = 'pt-BR';
-      recognition.continuous = true;
-      recognition.interimResults = false;
-
-      recognition.onstart = () => {
-        isListeningVoice = true;
-        updateVoiceUI();
-      };
-
-      recognition.onresult = event => {
-        for (let i = event.resultIndex; i < event.results.length; i++) {
-          if (event.results[i].isFinal) {
-            const chunk = event.results[i][0].transcript.trim();
-            if (chunk) {
-              pendingVoiceNote = (pendingVoiceNote ? pendingVoiceNote + '. ' : '') + chunk;
-              updateVoiceUI();
-            }
-          }
-        }
-      };
-
-      recognition.onerror = e => {
-        if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
-          wantListening = false;
-          isListeningVoice = false;
-          showToast('Permissão de microfone negada.');
-          updateVoiceUI();
-        }
-      };
-
-      // Reinicia automaticamente se o navegador der pausa de silêncio
-      recognition.onend = () => {
-        isListeningVoice = false;
-        if (wantListening) {
-          setTimeout(() => {
-            if (wantListening) {
-              try { startRecognitionLoop(); } catch {}
-            }
-          }, 250);
-        } else {
-          updateVoiceUI();
-        }
-      };
-
-      try {
-        recognition.start();
-      } catch {
-        // se já estava rodando, ignora
-      }
-    }
-
-    function toggleVoiceNote() {
-      if (wantListening) {
-        stopVoiceHard();
-        showToast('Gravação de áudio parada.');
-      } else {
-        wantListening = true;
-        startRecognitionLoop();
-        showToast('Áudio contínuo ligado! Só para quando você clicar em Parar.');
+      const pageMicBtn = document.getElementById('pageMicBtn');
+      if (pageMicBtn) {
+        pageMicBtn.className = wantListening && !isVoicePaused
+          ? 'px-3 py-1.5 rounded-xl text-xs font-bold bg-red-600 text-white animate-pulse'
+          : 'px-3 py-1.5 rounded-xl text-xs font-bold bg-navy text-white';
+        pageMicBtn.textContent = wantListening ? '⏹ Parar gravação' : '🎤 Gravar contínuo';
       }
     }
 
     /* =========================================================================
-       CÂMERA CONTÍNUA EM TELA CHEIA (TIRA VÁRIAS FOTOS SEM FECHAR!)
+       MOTOR DE IA OFFLINE CALIBRADO (SEM FALSOS ALERTAS E SEM CHUTAR 'PAREDE')
        ========================================================================= */
-    function renderCamQuickCats() {
-      const cats = ['Auto (IA / Voz)', 'Parede', 'Revestimento / Azulejo', 'Teto', 'Piso', 'Rodapé', 'Luminária', 'Janela', 'Porta, batentes e guarnições', 'Pia', 'Torneira', 'Vaso sanitário', 'Box', 'Chuveiro', 'Armário / Gabinete', 'Espelho', 'Tomadas / interruptores'];
-      document.getElementById('camQuickCats').innerHTML = cats.map(c => {
-        const shortLabel = c === 'Porta, batentes e guarnições' ? 'Porta' : (c === 'Armário / Gabinete' ? 'Armário' : (c === 'Tomadas / interruptores' ? 'Tomadas' : (c === 'Revestimento / Azulejo' ? 'Azulejo' : c)));
-        const active = camSelectedCat === c;
-        return `<button onclick="camSelectedCat='${c}'; renderCamQuickCats();" class="shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-bold border ${active ? 'bg-skyapp border-skyapp text-white' : 'bg-white/10 border-white/20 text-white'}">${shortLabel}</button>`;
-      }).join('');
-    }
-
-    async function openContinuousCamera(roomId) {
-      const room = state.rooms.find(r => r.id === roomId);
-      if (!room) return;
-      activeRoomId = roomId;
-      camSessionCount = 0;
-      document.getElementById('camRoomTitle').textContent = room.name;
-      document.getElementById('camCounter').textContent = `0 foto(s) nesta sessão • Total no ambiente: ${room.media.length}`;
-      renderCamQuickCats();
-      updateVoiceUI();
-
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        showToast('Câmera ao vivo indisponível. Use "Subir da Galeria".');
-        return;
-      }
-
-      try {
-        camStream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } },
-          audio: false
-        });
-        const video = document.getElementById('camVideo');
-        video.srcObject = camStream;
-        const ov = document.getElementById('cameraOverlay');
-        ov.classList.remove('hidden');
-        ov.classList.add('flex');
-      } catch {
-        showToast('Permissão de câmera negada ou não suportada neste aparelho.');
-      }
-    }
-
-    function closeContinuousCamera() {
-      if (camStream) {
-        camStream.getTracks().forEach(t => t.stop());
-        camStream = null;
-      }
-      const ov = document.getElementById('cameraOverlay');
-      ov.classList.add('hidden');
-      ov.classList.remove('flex');
-      renderPage2();
-      renderBottomBar();
-    }
-
-    async function captureFromContinuousCamera() {
-      const room = state.rooms.find(r => r.id === activeRoomId);
-      const video = document.getElementById('camVideo');
-      if (!room || !video || !video.videoWidth) return;
-
-      // Efeito flash visual
-      const flash = document.getElementById('camFlash');
-      flash.style.opacity = '0.85';
-      setTimeout(() => { flash.style.opacity = '0'; }, 120);
-
-      const maxDim = 960;
-      const scale = Math.min(1, maxDim / Math.max(video.videoWidth, video.videoHeight));
-      const w = Math.round(video.videoWidth * scale);
-      const h = Math.round(video.videoHeight * scale);
-      const c = document.createElement('canvas');
-      c.width = w; c.height = h;
-      const ctx = c.getContext('2d');
-      ctx.drawImage(video, 0, 0, w, h);
-
-      const ts = new Date().toLocaleString('pt-BR');
-      const label = `IA Vistorias • ${state.meta.numero || 'S/N'} • ${ts}`;
-      ctx.fillStyle = 'rgba(21,50,82,0.82)';
-      ctx.fillRect(0, 0, Math.min(w, Math.max(240, label.length * 7.5)), 28);
-      ctx.fillStyle = '#FFFFFF';
-      ctx.font = 'bold 12px Inter, sans-serif';
-      ctx.fillText(label, 8, 18);
-
-      const dataUrl = c.toDataURL('image/jpeg', 0.72);
-      const voiceHint = pendingVoiceNote.trim();
-      const manualCat = camSelectedCat !== 'Auto (IA / Voz)' ? camSelectedCat : null;
-
-      const ai = await analyzeImageOffline(dataUrl, room.name, voiceHint, manualCat);
-      room.media.push({
-        id: uid(),
-        type: 'photo',
-        dataUrl,
-        timestamp: ts,
-        category: ai.category,
-        color: ai.color,
-        estado: ai.attention ? 'Em regular estado' : 'Em bom estado',
-        attention: ai.attention,
-        issueText: ai.issueText,
-        darkAlert: ai.darkAlert
-      });
-
-      camSessionCount++;
-      pendingVoiceNote = '';
-      updateVoiceUI();
-      document.getElementById('camCounter').textContent = `${camSessionCount} foto(s) nesta sessão • Total: ${room.media.length}`;
-      saveState();
-      showToast(`Salva: ${ai.category} (${camSessionCount})`);
-    }
-
-    /* =========================================================================
-       CLASSIFICAÇÃO (VOZ / SELEÇÃO RÁPIDA + COR HSV)
-       ========================================================================= */
-    function classifyColorHSV(r, g, b) {
-      const rn = r / 255, gn = g / 255, bn = b / 255;
-      const max = Math.max(rn, gn, bn), min = Math.min(rn, gn, bn);
-      const d = max - min;
-      let h = 0;
-      if (d !== 0) {
-        if (max === rn) h = ((gn - bn) / d) % 6;
-        else if (max === gn) h = (bn - rn) / d + 2;
-        else h = (rn - gn) / d + 4;
-        h = Math.round(h * 60);
-        if (h < 0) h += 360;
-      }
-      const s = max === 0 ? 0 : d / max;
-      const v = max;
-
-      if (v < 0.22) return 'preta';
-      // Calibrado para luz interna de banheiro/casa: branco com sombra não vira "prata"
-      if (s < 0.16) {
-        if (v > 0.60) return 'branca';
-        if (v > 0.42) return 'cinza';
-        return 'prata';
-      }
-      if (h >= 15 && h <= 45) return v < 0.58 ? 'marrom' : 'bege';
-      if (h > 45 && h <= 68) return 'amarela';
-      if (h > 68 && h <= 165) return 'verde';
-      if (h > 165 && h <= 255) return 'azul';
-      if (h > 255 && h <= 325) return 'lilás';
-      return 'vermelha';
-    }
-
     function detectCategoryFromVoice(text) {
       const t = (text || '').toLowerCase();
+      if (/lixeira|lixo/.test(t)) return 'Lixeira';
+      if (/papeleira|porta[- ]toalha|toalheiro/.test(t)) return 'Papeleira / Porta-toalha';
+      if (/saboneteira|acess[óo]rio/.test(t)) return 'Saboneteira / Acessórios';
+      if (/tapete/.test(t)) return 'Tapete';
+      if (/nicho/.test(t)) return 'Nicho';
+      if (/prateleira/.test(t)) return 'Prateleira';
+      if (/bancada|granito|m[áa]rmore/.test(t)) return 'Bancada';
       if (/torneira|misturador/.test(t)) return 'Torneira';
       if (/sif[ãa]o/.test(t)) return 'Sifão';
       if (/vaso|privada|descarga|bacia|assento/.test(t)) return 'Vaso sanitário';
       if (/chuveiro|ducha/.test(t)) return 'Chuveiro';
       if (/box/.test(t)) return 'Box';
       if (/espelho/.test(t)) return 'Espelho';
-      if (/pia|cuba|lavat[óo]rio|bancada/.test(t)) return 'Pia';
+      if (/pia|cuba|lavat[óo]rio/.test(t)) return 'Pia';
       if (/arm[áa]rio|gabinete|gaveta|m[óo]vel/.test(t)) return 'Armário / Gabinete';
       if (/porta|batente|guarni/.test(t)) return 'Porta, batentes e guarnições';
       if (/janela|vidro|vitro|basculante/.test(t)) return 'Janela';
@@ -628,10 +511,30 @@
       return null;
     }
 
-    /**
-     * Camada 1 (100% Offline): Detecta anomalias/sujidade em superfícies lisas (parede/teto/azulejo)
-     * dividindo a imagem em grade 6x6 e comparando cada célula com a mediana global.
-     */
+    function rgbToColorName(r, g, b) {
+      const max = Math.max(r, g, b), min = Math.min(r, g, b);
+      const l = (max + min) / 2;
+      const d = max - min;
+      const s = d === 0 ? 0 : d / (1 - Math.abs(2 * l / 255 - 1) || 1);
+      if (l >= 165 && s < 0.22) return 'branca';
+      if (l <= 55) return 'preta';
+      if (s < 0.14) return l > 125 ? 'cinza clara' : 'cinza';
+      let h = 0;
+      if (d !== 0) {
+        if (max === r) h = ((g - b) / d) % 6;
+        else if (max === g) h = (b - r) / d + 2;
+        else h = (r - g) / d + 4;
+        h *= 60;
+        if (h < 0) h += 360;
+      }
+      if (h < 22 || h >= 335) return 'vermelha';
+      if (h < 45) return l < 135 ? 'marrom' : 'bege';
+      if (h < 70) return 'amarela';
+      if (h < 165) return 'verde';
+      if (h < 255) return 'azul';
+      return 'lilás';
+    }
+
     function detectDirtOrStainOffline(ctx, w, h) {
       const cols = 6, rows = 6;
       const cw = Math.floor(w / cols), ch = Math.floor(h / rows);
@@ -649,548 +552,465 @@
       }
       const sorted = [...cellLumas].sort((a, b) => a - b);
       const median = sorted[Math.floor(sorted.length / 2)];
-      // Conta células significativamente mais escuras que a mediana (possível mancha/sujidade/infiltração)
-      const darkSpots = cellLumas.filter(l => (median - l) > 28).length;
-      const hasStain = darkSpots >= 2 && darkSpots <= 10;
-      return { hasStain, darkSpots };
-    }
-
-    /**
-     * Camada 2 (Online Multimodal - Gemini Vision): Classifica exatamente o objeto
-     * (Armário, Porta, Pia, Torneira, Vaso, Parede, etc.), cor real e sujidade/avarias.
-     */
-    async function analyzeWithVisionAI(dataUrl, roomName, voiceHint) {
-      if (!navigator.onLine) return null;
-      try {
-        const base64Data = dataUrl.split(',')[1];
-        if (!base64Data) return null;
-        const allowed = STANDARD_ORDER.join(', ');
-        const prompt = `Você é um vistoriador imobiliário brasileiro analisando uma foto do ambiente "${roomName}".
-Contexto falado pelo vistoriador (se houver): "${voiceHint || 'nenhum'}".
-Identifique o ITEM PRINCIPAL da foto escolhendo EXATAMENTE uma das categorias: [${allowed}].
-Verifique com rigor se há SUJIDADE, MANCHAS, FUROS, RISCOS, TRINCAS, INFILTRAÇÃO ou AVARIAS visíveis (principalmente em paredes, portas e armários).
-Responda SOMENTE em JSON válido no formato:
-{"category":"...", "color":"branca|bege|cinza|marrom|preta|prata|azul|verde|amarela|lilás|vermelha", "attention":true|false, "issueText":"descrição curta e objetiva em português (se houver sujidade/avaria ou detalhe importante)"}`;
-
-        const payload = {
-          contents: [{
-            role: 'user',
-            parts: [
-              { text: prompt },
-              { inlineData: { mimeType: 'image/jpeg', data: base64Data } }
-            ]
-          }],
-          generationConfig: { responseMimeType: 'application/json' }
-        };
-
-        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
-        const res = await fetch(apiUrl, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
-        });
-        if (!res.ok) return null;
-        const result = await res.json();
-        const text = result?.candidates?.[0]?.content?.parts?.[0]?.text;
-        if (!text) return null;
-        const parsed = JSON.parse(text);
-        if (!parsed.category || !STANDARD_ORDER.includes(parsed.category)) return null;
-        return parsed;
-      } catch {
-        return null;
-      }
+      // Limiar rigoroso: só acusa quando há contraste real e localizado
+      const darkSpots = cellLumas.filter(l => (median - l) > 55).length;
+      return { hasStain: darkSpots >= 2 && darkSpots <= 5, darkSpots };
     }
 
     function analyzeImageOffline(dataUrl, roomName, voiceHint, manualCat) {
-      return new Promise(resolve => {
+      return new Promise((resolve) => {
         const img = new Image();
-        img.onload = async () => {
-          const w = 120, h = 120;
-          const canvas = document.createElement('canvas');
-          canvas.width = w; canvas.height = h;
-          const ctx = canvas.getContext('2d');
+        img.onload = () => {
+          const c = document.createElement('canvas');
+          const w = 120, h = 90;
+          c.width = w; c.height = h;
+          const ctx = c.getContext('2d');
           ctx.drawImage(img, 0, 0, w, h);
-          const data = ctx.getImageData(Math.floor(w * 0.25), Math.floor(h * 0.25), Math.floor(w * 0.5), Math.floor(h * 0.5)).data;
-          let sumL = 0, n = 0;
+
+          const data = ctx.getImageData(18, 14, w - 36, h - 28).data;
           const counts = {};
+          let sumL = 0, cnt = 0;
           for (let i = 0; i < data.length; i += 4) {
             const r = data[i], g = data[i + 1], b = data[i + 2];
-            const luma = 0.299 * r + 0.587 * g + 0.114 * b;
-            n++;
-            if (luma <= 246 && luma >= 20) {
-              sumL += luma;
-              const c = classifyColorHSV(r, g, b);
-              counts[c] = (counts[c] || 0) + 1;
-            }
+            const l = 0.299 * r + 0.587 * g + 0.114 * b;
+            sumL += l; cnt++;
+            if (l < 35 || l > 245) continue;
+            const name = rgbToColorName(r, g, b);
+            counts[name] = (counts[name] || 0) + 1;
           }
-          const avgL = n ? sumL / n : 128;
+          const avgL = cnt ? sumL / cnt : 128;
           const topColor = Object.entries(counts).sort((a, b) => b[1] - a[1])[0]?.[0] || 'branca';
           const stainCheck = detectDirtOrStainOffline(ctx, w, h);
+
           const voiceCat = detectCategoryFromVoice(voiceHint);
-          const hasVoiceIssue = /risco|mancha|suj|quebr|solt|furo|trinca|infiltr|descasc|defeito|não funcion|sem vidro/i.test(voiceHint || '');
+          const hasVoiceIssue = /avaria|mancha|sujo|sujeira|risco|quebrad|furo|trinca|descasc|vazando|infiltra|solto|mofo/i.test(voiceHint || '');
 
-          // Se não foi escolhido manualmente e houver internet, consulta a IA de Visão real
-          let vision = null;
-          if (!manualCat) {
-            vision = await analyzeWithVisionAI(dataUrl, roomName, voiceHint);
-          }
-
-          const category = manualCat || vision?.category || voiceCat || 'Parede';
-          const color = vision?.color || topColor;
+          // Não chuta mais 'Parede' quando a IA não tem certeza
+          const category = manualCat || voiceCat || 'Item / Geral (confirmar)';
           const isSurface = category === 'Parede' || category === 'Teto' || category === 'Revestimento / Azulejo';
-          const autoStain = !vision && isSurface && stainCheck.hasStain;
+          const autoStain = isSurface && stainCheck.hasStain;
+          const attention = Boolean(hasVoiceIssue || autoStain);
 
-          const attention = Boolean(
-            hasVoiceIssue ||
-            (vision ? vision.attention : autoStain)
-          );
+          let estado = 'Em bom estado';
+          if (attention) estado = 'Em regular estado';
+          else if (FUNCTIONAL_CATEGORIES.includes(category)) estado = 'Em bom estado e funcionando';
 
-          let issueText = voiceHint || '';
-          if (vision?.issueText) {
-            issueText = issueText ? `${issueText} — ${vision.issueText}` : vision.issueText;
-          } else if (autoStain && !issueText) {
+          let issueText = (voiceHint || '').trim();
+          if (autoStain && !issueText) {
             issueText = 'Possível sujidade/mancha detectada na superfície (confirmar)';
           }
 
           resolve({
             category,
-            color,
+            color: topColor,
+            estado,
             darkAlert: avgL < 50,
             attention,
             issueText
           });
         };
-        img.onerror = () => resolve({ category: manualCat || 'Limpeza / Geral', color: 'branca', darkAlert: false, attention: false, issueText: voiceHint || '' });
+        img.onerror = () => resolve({
+          category: manualCat || 'Item / Geral (confirmar)',
+          color: 'branca',
+          estado: 'Em bom estado',
+          darkAlert: false,
+          attention: false,
+          issueText: voiceHint || ''
+        });
         img.src = dataUrl;
       });
     }
 
-    function stampPhotoDataUrl(file) {
-      return new Promise(resolve => {
+    /* =========================================================================
+       CÂMERA CONTÍNUA & CAPTURA DE FOTOS
+       ========================================================================= */
+    function renderCamQuickCats() {
+      const cats = [
+        'Auto (IA / Voz)', 'Parede', 'Revestimento / Azulejo', 'Teto', 'Piso', 'Rodapé',
+        'Luminária', 'Janela', 'Porta, batentes e guarnições', 'Bancada', 'Pia', 'Torneira',
+        'Vaso sanitário', 'Box', 'Chuveiro', 'Nicho', 'Prateleira', 'Armário / Gabinete',
+        'Espelho', 'Lixeira', 'Papeleira / Porta-toalha', 'Tomadas / interruptores'
+      ];
+      document.getElementById('camQuickCats').innerHTML = cats.map(c => {
+        const shortLabel = c === 'Porta, batentes e guarnições' ? 'Porta'
+          : (c === 'Armário / Gabinete' ? 'Armário'
+          : (c === 'Tomadas / interruptores' ? 'Tomadas'
+          : (c === 'Revestimento / Azulejo' ? 'Azulejo'
+          : (c === 'Papeleira / Porta-toalha' ? 'Papeleira' : c))));
+        const active = camSelectedCat === c;
+        return `<button onclick="camSelectedCat='${c}'; renderCamQuickCats();" class="shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-bold border ${active ? 'bg-skyapp border-skyapp text-white' : 'bg-white/10 border-white/20 text-white'}">${shortLabel}</button>`;
+      }).join('');
+    }
+
+    async function openContinuousCamera(roomId) {
+      activeRoomId = roomId;
+      const room = state.rooms.find(r => r.id === roomId);
+      if (!room) return;
+      camSessionCount = 0;
+      document.getElementById('camRoomTitle').textContent = room.name;
+      document.getElementById('camCounter').textContent = `0 foto(s) nesta sessão • Total: ${room.media.length}`;
+      renderCamQuickCats();
+      updateVoiceUI();
+      document.getElementById('cameraOverlay').classList.remove('hidden');
+
+      try {
+        camStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: 'environment' } },
+          audio: false
+        });
+        document.getElementById('camVideo').srcObject = camStream;
+      } catch {
+        showToast('Câmera bloqueada — use o botão Galeria.');
+        closeContinuousCamera();
+      }
+    }
+
+    function closeContinuousCamera() {
+      if (camStream) {
+        camStream.getTracks().forEach(t => t.stop());
+        camStream = null;
+      }
+      document.getElementById('cameraOverlay').classList.add('hidden');
+      render();
+    }
+
+    async function captureFromContinuousCamera() {
+      const video = document.getElementById('camVideo');
+      const room = state.rooms.find(r => r.id === activeRoomId);
+      if (!video || !room || !video.videoWidth) return;
+
+      const c = document.createElement('canvas');
+      const maxW = 1024;
+      const scale = Math.min(1, maxW / video.videoWidth);
+      c.width = Math.round(video.videoWidth * scale);
+      c.height = Math.round(video.videoHeight * scale);
+      const ctx = c.getContext('2d');
+      ctx.drawImage(video, 0, 0, c.width, c.height);
+
+      const ts = new Date().toLocaleString('pt-BR');
+      const dataUrl = c.toDataURL('image/jpeg', 0.72);
+      const voiceHint = pendingVoiceNote.trim();
+      const manualCat = camSelectedCat !== 'Auto (IA / Voz)' ? camSelectedCat : null;
+
+      const ai = await analyzeImageOffline(dataUrl, room.name, voiceHint, manualCat);
+      room.media.push({
+        id: uid(),
+        type: 'photo',
+        dataUrl,
+        timestamp: ts,
+        category: ai.category,
+        color: ai.color,
+        estado: ai.estado,
+        attention: ai.attention,
+        issueText: ai.issueText,
+        darkAlert: ai.darkAlert
+      });
+
+      camSessionCount++;
+      pendingVoiceNote = '';
+      updateVoiceUI();
+      document.getElementById('camCounter').textContent = `${camSessionCount} foto(s) nesta sessão • Total: ${room.media.length}`;
+      saveState();
+      showToast(`Salva: ${ai.category} (${camSessionCount})`);
+    }
+
+    function handleSinglePhoto(ev, field) {
+      const file = ev.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        state.meta[field] = reader.result;
+        saveState();
+        render();
+        showToast('Foto anexada!');
+      };
+      reader.readAsDataURL(file);
+      ev.target.value = '';
+    }
+
+    function handleGalleryUpload(ev) {
+      const files = Array.from(ev.target.files || []);
+      const room = state.rooms.find(r => r.id === activeRoomId);
+      if (!room || !files.length) return;
+      files.forEach(file => {
         const reader = new FileReader();
-        reader.onload = e => {
-          const img = new Image();
-          img.onload = () => {
-            const maxDim = 960;
-            const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
-            const w = Math.round(img.width * scale);
-            const h = Math.round(img.height * scale);
-            const c = document.createElement('canvas');
-            c.width = w; c.height = h;
-            const ctx = c.getContext('2d');
-            ctx.drawImage(img, 0, 0, w, h);
-
-            const ts = new Date().toLocaleString('pt-BR');
-            const label = `IA Vistorias • ${state.meta.numero || 'S/N'} • ${ts}`;
-            ctx.fillStyle = 'rgba(21,50,82,0.82)';
-            ctx.fillRect(0, 0, Math.min(w, Math.max(240, label.length * 7.5)), 28);
-            ctx.fillStyle = '#FFFFFF';
-            ctx.font = 'bold 12px Inter, sans-serif';
-            ctx.fillText(label, 8, 18);
-
-            resolve({ dataUrl: c.toDataURL('image/jpeg', 0.72), timestamp: ts });
-          };
-          img.src = e.target.result;
+        reader.onload = async () => {
+          const dataUrl = reader.result;
+          const ai = await analyzeImageOffline(dataUrl, room.name, pendingVoiceNote.trim(), null);
+          room.media.push({
+            id: uid(),
+            type: 'photo',
+            dataUrl,
+            timestamp: new Date().toLocaleString('pt-BR'),
+            category: ai.category,
+            color: ai.color,
+            estado: ai.estado,
+            attention: ai.attention,
+            issueText: ai.issueText,
+            darkAlert: ai.darkAlert
+          });
+          saveState();
+          render();
         };
         reader.readAsDataURL(file);
       });
-    }
-
-    async function handleMetaPhoto(field, input) {
-      const file = input.files?.[0];
-      if (!file) return;
-      const stamped = await stampPhotoDataUrl(file);
-      state.meta[field] = stamped.dataUrl;
-      await saveState();
-      renderPage1();
-      input.value = '';
+      ev.target.value = '';
     }
 
     /* =========================================================================
-       NAVEGAÇÃO + OBRIGATÓRIOS NA TELA INICIAL
+       AMBIENTES & EDIÇÃO
        ========================================================================= */
-    function tryStartInspection() {
-      const missing = [];
-      if (!state.meta.numero.trim()) missing.push('Número da Vistoria');
-      if (!state.meta.endereco.trim()) missing.push('Endereço / Imóvel');
-      if (!state.meta.fachadaFoto) missing.push('Foto de início / fachada');
-      if (missing.length) {
-        showToast('Preencha antes de avançar: ' + missing.join(', '));
+    function addRoom(baseName) {
+      const existing = state.rooms.filter(r => r.name === baseName || r.name.startsWith(baseName + ' (')).length;
+      const finalName = existing === 0 ? baseName : `${baseName} (${existing + 1})`;
+      const newRoom = { id: uid(), name: finalName, media: [] };
+      state.rooms.push(newRoom);
+      activeRoomId = newRoom.id;
+      saveState();
+      render();
+      showToast(`Ambiente "${finalName}" adicionado.`);
+    }
+
+    function deleteRoom(roomId) {
+      state.rooms = state.rooms.filter(r => r.id !== roomId);
+      if (activeRoomId === roomId) activeRoomId = state.rooms[0]?.id || null;
+      saveState();
+      render();
+    }
+
+    function deleteMedia(roomId, mediaId) {
+      const room = state.rooms.find(r => r.id === roomId);
+      if (!room) return;
+      room.media = room.media.filter(m => m.id !== mediaId);
+      saveState();
+      render();
+      showToast('Foto removida.');
+    }
+
+    function captureGPS() {
+      if (!navigator.geolocation) {
+        showToast('GPS não disponível neste dispositivo.');
         return;
       }
-      goPage(2);
-    }
-
-    function goPage(p) {
-      currentPage = p;
-      document.getElementById('page1').classList.toggle('hidden', p !== 1);
-      document.getElementById('page2').classList.toggle('hidden', p !== 2);
-      if (p === 1) renderPage1();
-      if (p === 2) renderPage2();
-      renderBottomBar();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function renderBottomBar() {
-      const el = document.getElementById('bottomBarContent');
-      const totalMidias = state.rooms.reduce((a, r) => a + r.media.length, 0);
-      if (currentPage === 1) {
-        el.innerHTML = `<span class="text-[11px] font-semibold text-navy/70">${state.rooms.length} amb. • ${totalMidias} foto(s)</span>
-          <button onclick="tryStartInspection()" class="px-4 py-2 rounded-xl bg-skyapp text-white text-xs font-bold">Salvar e Iniciar Vistoria →</button>`;
-      } else if (viewMode === 'capture') {
-        el.innerHTML = `<button onclick="goPage(1)" class="px-3 py-2 rounded-xl bg-ice text-navy text-xs font-bold">← Voltar</button>
-          <span class="text-[11px] font-semibold text-navy/70">${totalMidias} foto(s)</span>
-          <button onclick="viewMode='review'; renderPage2(); renderBottomBar(); window.scrollTo({top:0,behavior:'smooth'});" class="px-4 py-2 rounded-xl bg-skyapp text-white text-xs font-bold">Finalizar / Laudo →</button>`;
-      } else {
-        el.innerHTML = `<button onclick="viewMode='capture'; renderPage2(); renderBottomBar();" class="px-3 py-2 rounded-xl bg-ice text-navy text-xs font-bold">← Voltar às Fotos</button>
-          <button onclick="window.print()" class="px-4 py-2 rounded-xl bg-navy text-white text-xs font-bold">Salvar PDF / Imprimir</button>`;
-      }
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          state.meta.localizacao = `GPS Validado: ${pos.coords.latitude.toFixed(5)}, ${pos.coords.longitude.toFixed(5)}`;
+          saveState();
+          render();
+          showToast('Localização validada!');
+        },
+        () => showToast('Não foi possível obter GPS (opcional).')
+      );
     }
 
     /* =========================================================================
-       TELA INICIAL
+       RENDERIZAÇÃO DAS 3 TELAS
        ========================================================================= */
-    function renderPage1() {
+    function render() {
+      const main = document.getElementById('appMain');
+      const bar = document.getElementById('bottomBarInner');
+      if (currentPage === 1) {
+        renderCapa(main);
+        bar.innerHTML = `
+          <span class="text-xs font-semibold text-navy/60">Etapa 1 de 3 • Dados iniciais</span>
+          <button onclick="goToAmbientes()" class="px-5 py-2.5 rounded-xl text-xs font-extrabold bg-navy text-white">Ir para Ambientes →</button>
+        `;
+      } else if (currentPage === 2) {
+        renderAmbientes(main);
+        bar.innerHTML = `
+          <button onclick="currentPage=1; render();" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-ice text-navy">← Capa</button>
+          <button onclick="currentPage=3; render();" class="px-5 py-2.5 rounded-xl text-xs font-extrabold bg-skyapp text-white">Revisar &amp; Gerar Laudo →</button>
+        `;
+      } else {
+        renderReviewAndLaudo(main);
+        bar.innerHTML = `
+          <button onclick="currentPage=2; render();" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-ice text-navy">← Voltar às Fotos</button>
+          <button onclick="window.print()" class="px-5 py-2.5 rounded-xl text-xs font-extrabold bg-navy text-white">Salvar PDF / Imprimir</button>
+        `;
+      }
+      updateVoiceUI();
+    }
+
+    function goToAmbientes() {
+      if (!state.meta.numero.trim() || !state.meta.endereco.trim()) {
+        showToast('Preencha Número da Vistoria e Endereço.');
+        return;
+      }
+      currentPage = 2;
+      render();
+    }
+
+    function renderCapa(el) {
       const m = state.meta;
-      document.getElementById('page1').innerHTML = `
-        <div class="card p-4 space-y-3">
-          <div class="flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2">
-              <span class="w-1.5 h-4 rounded-full bg-skyapp inline-block"></span>
-              <h2 class="text-sm font-extrabold text-navy">Dados da Vistoria</h2>
-            </div>
-            <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-ice text-skyapp">* obrigatórios</span>
+      el.innerHTML = `
+        <section class="card p-4 space-y-3">
+          <div class="border-b border-navy/10 pb-2">
+            <h1 class="text-sm font-extrabold text-navy">Identificação da Vistoria</h1>
+            <p class="text-[11px] text-navy/65">Número, endereço e foto da fachada (GPS opcional).</p>
           </div>
-
-          <div class="grid grid-cols-2 gap-2.5">
-            <div class="space-y-1">
-              <label class="text-[11px] font-bold text-navy/70">Número da Vistoria *</label>
-              <input type="text" value="${escapeHtml(m.numero)}" oninput="state.meta.numero=this.value; saveState();" placeholder="Ex.: 21117" class="w-full px-3 py-2 rounded-xl bg-ice border border-navy/15 text-xs font-semibold text-navy" />
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+            <div>
+              <label class="font-bold text-navy/75">Número da Vistoria *</label>
+              <input value="${escapeHtml(m.numero)}" oninput="state.meta.numero=this.value; saveState();" class="mt-1 w-full px-3 py-2 rounded-xl border border-navy/15 bg-ice/40" />
             </div>
-            <div class="space-y-1">
-              <label class="text-[11px] font-bold text-navy/70">Data e Hora</label>
-              <input type="text" value="${escapeHtml(m.dataHora)}" oninput="state.meta.dataHora=this.value; saveState();" class="w-full px-3 py-2 rounded-xl bg-ice border border-navy/10 text-xs font-semibold text-navy" />
-            </div>
-          </div>
-
-          <div class="space-y-1">
-            <label class="text-[11px] font-bold text-navy/70">Tipo de Vistoria *</label>
-            <select onchange="state.meta.tipo=this.value; saveState();" class="w-full px-3 py-2 rounded-xl bg-ice border border-navy/10 text-xs font-semibold text-navy">
-              ${['Entrada','Saída','Saída Comparativa','Constatação','Revistoria (Saída)','Pré - Vistoria de saída','Rotina','Entrada Nts','Orçamento','Instalação de Placas'].map(t => `<option value="${t}" ${m.tipo === t ? 'selected' : ''}>${t}</option>`).join('')}
-            </select>
-          </div>
-
-          <div class="grid grid-cols-2 gap-2.5">
-            <div class="space-y-1">
-              <label class="text-[11px] font-bold text-navy/70">Modelo de Vistoria</label>
-              <select onchange="state.meta.modelo=this.value; saveState();" class="w-full px-3 py-2 rounded-xl bg-ice border border-navy/10 text-xs font-semibold text-navy">
-                ${['Entrada Modelo','Saída Modelo','Padrão Comercial','Apartamento / Studio','Galpão Logístico'].map(md => `<option value="${md}" ${m.modelo === md ? 'selected' : ''}>${md}</option>`).join('')}
+            <div>
+              <label class="font-bold text-navy/75">Tipo</label>
+              <select onchange="state.meta.tipo=this.value; saveState();" class="mt-1 w-full px-3 py-2 rounded-xl border border-navy/15 bg-ice/40">
+                <option ${m.tipo === 'Entrada' ? 'selected' : ''}>Entrada</option>
+                <option ${m.tipo === 'Saída' ? 'selected' : ''}>Saída</option>
+                <option ${m.tipo === 'Constatação' ? 'selected' : ''}>Constatação</option>
               </select>
             </div>
-            <div class="space-y-1">
-              <label class="text-[11px] font-bold text-navy/70">Mobiliado</label>
-              <select onchange="state.meta.mobiliado=this.value; saveState();" class="w-full px-3 py-2 rounded-xl bg-ice border border-navy/10 text-xs font-semibold text-navy">
-                ${['Não','Sim','Semi-mobiliado'].map(mb => `<option value="${mb}" ${m.mobiliado === mb ? 'selected' : ''}>${mb}</option>`).join('')}
+            <div class="sm:col-span-2">
+              <label class="font-bold text-navy/75">Endereço / Identificação do Imóvel *</label>
+              <input value="${escapeHtml(m.endereco)}" oninput="state.meta.endereco=this.value; saveState();" placeholder="Ex.: Rua João Bissoto Filho, 1181" class="mt-1 w-full px-3 py-2 rounded-xl border border-navy/15 bg-ice/40" />
+            </div>
+            <div>
+              <label class="font-bold text-navy/75">Cliente / Imobiliária</label>
+              <input value="${escapeHtml(m.cliente)}" oninput="state.meta.cliente=this.value; saveState();" class="mt-1 w-full px-3 py-2 rounded-xl border border-navy/15 bg-ice/40" />
+            </div>
+            <div>
+              <label class="font-bold text-navy/75">Vistoriador(a)</label>
+              <input value="${escapeHtml(m.vistoriador)}" oninput="state.meta.vistoriador=this.value; saveState();" class="mt-1 w-full px-3 py-2 rounded-xl border border-navy/15 bg-ice/40" />
+            </div>
+            <div>
+              <label class="font-bold text-navy/75">Mobiliado</label>
+              <select onchange="state.meta.mobiliado=this.value; saveState();" class="mt-1 w-full px-3 py-2 rounded-xl border border-navy/15 bg-ice/40">
+                <option ${m.mobiliado === 'Não' ? 'selected' : ''}>Não</option>
+                <option ${m.mobiliado === 'Semi-mobiliado' ? 'selected' : ''}>Semi-mobiliado</option>
+                <option ${m.mobiliado === 'Sim' ? 'selected' : ''}>Sim</option>
               </select>
             </div>
-          </div>
-
-          <div class="space-y-1">
-            <label class="text-[11px] font-bold text-navy/70">Cliente / Imobiliária</label>
-            <input type="text" value="${escapeHtml(m.cliente)}" oninput="state.meta.cliente=this.value; saveState();" class="w-full px-3 py-2 rounded-xl bg-ice border border-navy/10 text-xs font-semibold text-navy" />
-          </div>
-
-          <div class="space-y-1">
-            <label class="text-[11px] font-bold text-navy/70">Endereço / Identificação do Imóvel *</label>
-            <input type="text" value="${escapeHtml(m.endereco)}" oninput="state.meta.endereco=this.value; saveState();" placeholder="Ex.: Rua X, 123 — Apto 42 — Valinhos/SP" class="w-full px-3 py-2 rounded-xl bg-ice border border-navy/15 text-xs font-semibold text-navy" />
-          </div>
-
-          <div class="space-y-1.5 pt-1">
-            <label class="text-[11px] font-bold text-navy/70">Foto de Início / Fachada *</label>
-            <div class="flex items-center gap-3">
-              <label class="cursor-pointer px-3 py-2 rounded-xl bg-skyapp text-white text-xs font-bold inline-flex items-center gap-1.5">
-                📷 ${m.fachadaFoto ? 'Trocar Foto' : 'Tirar Foto da Fachada'}
-                <input type="file" accept="image/*" capture="environment" class="hidden" onchange="handleMetaPhoto('fachadaFoto', this)" />
-              </label>
-              ${m.fachadaFoto ? `<img src="${m.fachadaFoto}" class="w-16 h-12 object-cover rounded-lg border border-navy/15" />` : `<span class="text-[11px] font-semibold text-amber-700">Obrigatória para iniciar</span>`}
+            <div class="flex items-end">
+              <button onclick="captureGPS()" class="w-full px-3 py-2 rounded-xl bg-ice text-navy font-bold border border-navy/15 text-xs">📍 ${escapeHtml(m.localizacao)}</button>
             </div>
           </div>
 
-          <div class="space-y-1.5">
-            <label class="text-[11px] font-bold text-navy/70">Validação de Localização (Opcional)</label>
-            <div class="flex flex-wrap gap-2">
-              <button onclick="validarGPS()" class="px-3 py-1.5 rounded-xl bg-navy text-white text-xs font-bold">📍 Validar GPS</button>
-              <button onclick="usarOfflineGPS()" class="px-3 py-1.5 rounded-xl bg-ice border border-navy/15 text-navy text-xs font-bold">Seguir Offline</button>
+          <div class="pt-1 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-navy/80">Foto de Início / Fachada</span>
+              <button onclick="document.getElementById('fileInputFachada').click()" class="px-3 py-1.5 rounded-xl bg-skyapp text-white text-xs font-bold">📷 Fotografar Fachada</button>
             </div>
-            <div class="text-[11px] font-semibold text-navy/70 bg-ice px-3 py-1.5 rounded-xl">${escapeHtml(m.localizacao)}</div>
+            ${m.fachadaFoto ? `<img src="${m.fachadaFoto}" class="w-full max-h-52 object-contain bg-ice rounded-xl border border-navy/10" />` : ''}
           </div>
+        </section>
 
-          <div class="space-y-1">
-            <label class="text-[11px] font-bold text-navy/70">Vistoriador(a)</label>
-            <input type="text" value="${escapeHtml(m.vistoriador)}" oninput="state.meta.vistoriador=this.value; saveState();" placeholder="Nome do vistoriador" class="w-full px-3 py-2 rounded-xl bg-ice border border-navy/10 text-xs font-semibold text-navy" />
+        <section class="card p-4 space-y-3">
+          <div class="border-b border-navy/10 pb-2">
+            <h2 class="text-sm font-extrabold text-navy">Medidores (Opcionais) &amp; Chaves</h2>
+            <p class="text-[11px] text-navy/65">Se Água ou Luz ficarem em branco, simplesmente não aparecem no laudo.</p>
           </div>
-        </div>
-
-        <div class="card p-4 space-y-2.5">
-          <div class="text-xs font-extrabold text-navy">Medidores (Água e Luz — opcional)</div>
-          <div class="space-y-2">
-            ${[
-              ['medidorAgua', 'medidorAguaFoto', 'Água'],
-              ['medidorLuz', 'medidorLuzFoto', 'Luz']
-            ].map(([valKey, photoKey, label]) => `
-              <div class="flex items-center gap-2">
-                <span class="w-12 text-[11px] font-bold text-navy/80">${label}</span>
-                <input type="text" value="${escapeHtml(m[valKey])}" oninput="state.meta.${valKey}=this.value; saveState();" placeholder="Leitura" class="flex-1 px-2.5 py-1.5 rounded-xl bg-ice border border-navy/10 text-xs" />
-                <label class="cursor-pointer px-2.5 py-1.5 rounded-xl bg-ice border border-navy/15 text-[11px] font-bold text-navy">
-                  📷 ${m[photoKey] ? 'OK' : 'Foto'}
-                  <input type="file" accept="image/*" capture="environment" class="hidden" onchange="handleMetaPhoto('${photoKey}', this)" />
-                </label>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+            <div class="space-y-1.5">
+              <label class="font-bold text-navy/75">Medidor de Água (opcional)</label>
+              <div class="flex gap-1.5">
+                <input value="${escapeHtml(m.medidorAgua)}" oninput="state.meta.medidorAgua=this.value; saveState();" placeholder="Leitura" class="flex-1 px-3 py-2 rounded-xl border border-navy/15 bg-ice/40" />
+                <button onclick="document.getElementById('fileInputAgua').click()" class="px-3 py-2 rounded-xl bg-ice font-bold border border-navy/15">📷</button>
               </div>
+              ${m.medidorAguaFoto ? `<img src="${m.medidorAguaFoto}" class="w-full max-h-24 object-contain bg-ice rounded-lg" />` : ''}
+            </div>
+            <div class="space-y-1.5">
+              <label class="font-bold text-navy/75">Medidor de Luz (opcional)</label>
+              <div class="flex gap-1.5">
+                <input value="${escapeHtml(m.medidorLuz)}" oninput="state.meta.medidorLuz=this.value; saveState();" placeholder="Leitura" class="flex-1 px-3 py-2 rounded-xl border border-navy/15 bg-ice/40" />
+                <button onclick="document.getElementById('fileInputLuz').click()" class="px-3 py-2 rounded-xl bg-ice font-bold border border-navy/15">📷</button>
+              </div>
+              ${m.medidorLuzFoto ? `<img src="${m.medidorLuzFoto}" class="w-full max-h-24 object-contain bg-ice rounded-lg" />` : ''}
+            </div>
+            <div class="sm:col-span-2 space-y-1.5">
+              <label class="font-bold text-navy/75">Chaves / Controles</label>
+              <div class="flex gap-1.5">
+                <input value="${escapeHtml(m.chavesQtd)}" oninput="state.meta.chavesQtd=this.value; saveState();" placeholder="Ex.: 2 chaves porta principal, 1 controle portão" class="flex-1 px-3 py-2 rounded-xl border border-navy/15 bg-ice/40" />
+                <button onclick="document.getElementById('fileInputChaves').click()" class="px-3 py-2 rounded-xl bg-ice font-bold border border-navy/15">📷</button>
+              </div>
+              ${m.chavesFoto ? `<img src="${m.chavesFoto}" class="w-full max-h-28 object-contain bg-ice rounded-lg" />` : ''}
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderAmbientes(el) {
+      el.innerHTML = `
+        <section class="card p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-extrabold text-navy">Adicionar Ambiente</h2>
+            <span class="text-[11px] font-semibold text-navy/60">Numeração automática</span>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            ${ROOM_PRESETS.map(p => `
+              <button onclick="addRoom('${p}')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-ice text-navy border border-navy/10 hover:bg-skyapp hover:text-white transition">+ ${p}</button>
             `).join('')}
           </div>
-        </div>
+        </section>
 
-        <div class="card p-4 space-y-2.5">
-          <div class="text-xs font-extrabold text-navy">Registro de Chaves e Controles</div>
+        <section class="card p-4 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-navy">Áudio contínuo para o ambiente</span>
+            <button id="pageMicBtn" onclick="toggleVoiceNote()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-navy text-white">🎤 Gravar contínuo</button>
+          </div>
+          <input id="pageVoiceInput" value="${escapeHtml(pendingVoiceNote)}" oninput="pendingVoiceNote=this.value;" placeholder="Ex.: armário branco em bom estado, torneira funcionando..." class="w-full px-3 py-2 rounded-xl border border-navy/15 bg-ice/40 text-xs" />
+        </section>
+
+        ${state.rooms.length === 0 ? `
+          <div class="card p-6 text-center text-xs text-navy/65">Nenhum ambiente adicionado ainda. Toque em um botão acima (ex.: <strong>+ Wc</strong> ou <strong>+ Sala</strong>).</div>
+        ` : state.rooms.map(r => `
+          <section class="card p-4 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <div class="text-sm font-extrabold text-navy">${escapeHtml(r.name)}</div>
+                <div class="text-[11px] text-navy/65">${r.media.length} foto(s)</div>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button onclick="openContinuousCamera('${r.id}')" class="px-3 py-2 rounded-xl text-xs font-extrabold bg-skyapp text-white">📷 Câmera Contínua</button>
+                <button onclick="activeRoomId='${r.id}'; document.getElementById('fileInputGallery').click();" class="px-3 py-2 rounded-xl text-xs font-bold bg-ice text-navy border border-navy/10">Galeria</button>
+                <button onclick="deleteRoom('${r.id}')" class="px-2 py-2 rounded-xl text-xs font-bold text-red-600 bg-red-50">🗑</button>
+              </div>
+            </div>
+            ${r.media.length ? `
+              <div class="grid grid-cols-3 sm:grid-cols-4 gap-2">
+                ${r.media.map(f => `
+                  <div class="relative border border-navy/10 rounded-lg overflow-hidden bg-ice">
+                    <img src="${f.dataUrl}" class="w-full h-20 object-contain bg-ice" />
+                    <div class="text-[9px] font-bold text-navy truncate px-1 py-0.5 bg-white">${escapeHtml(f.category)}</div>
+                    <button onclick="deleteMedia('${r.id}','${f.id}')" class="absolute top-1 right-1 bg-red-600 text-white text-[9px] font-bold px-1.5 py-0.5 rounded">×</button>
+                  </div>
+                `).join('')}
+              </div>
+            ` : ''}
+          </section>
+        `).join('')}
+      `;
+    }
+
+    function renderPrintHeader(m) {
+      return `
+        <div class="print-header">
           <div class="flex items-center gap-2">
-            <input type="text" value="${escapeHtml(m.chavesQtd)}" oninput="state.meta.chavesQtd=this.value; saveState();" placeholder="Ex.: 2 chaves, 1 controle, 1 tag" class="flex-1 px-3 py-2 rounded-xl bg-ice border border-navy/10 text-xs" />
-            <label class="cursor-pointer px-3 py-2 rounded-xl bg-ice border border-navy/15 text-xs font-bold text-navy">
-              📷 ${m.chavesFoto ? 'OK' : 'Foto'}
-              <input type="file" accept="image/*" capture="environment" class="hidden" onchange="handleMetaPhoto('chavesFoto', this)" />
-            </label>
+            <svg width="26" height="20" viewBox="0 0 120 96" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M28 78C15.8 78 6 68.5 6 56.8C6 46.8 13.2 38.4 22.8 36.2C24.8 24.4 35.1 15.5 47.5 15.5C50.9 15.5 54.1 16.2 57.1 17.4C62.2 10.5 70.4 6 79.7 6C95.2 6 107.8 18.5 107.8 34C107.8 35.4 107.7 36.8 107.5 38.1C113.7 41.4 118 47.9 118 55.4C118 67.9 107.9 78 95.4 78H28Z" fill="#E0F2FE" stroke="#153252" stroke-width="5.5" stroke-linejoin="round"/>
+              <circle cx="48" cy="48" r="4.8" fill="#153252"/><circle cx="74" cy="48" r="4.8" fill="#153252"/>
+              <path d="M53 55C55.5 61.5 66.5 61.5 69 55" stroke="#153252" stroke-width="4.2" stroke-linecap="round"/>
+            </svg>
+            <div>
+              <div class="font-brand font-black text-xs text-navy leading-none">IA Vistorias</div>
+              <div class="text-[9px] text-navy/70">Laudos e Vistorias com IA Preditiva</div>
+            </div>
           </div>
-        </div>
-
-        <div class="card p-5 space-y-3 text-xs text-navy/80 leading-relaxed avoid-break">
-          <div class="border-b border-navy/10 pb-2">
-            <h3 class="text-sm font-extrabold text-navy">Guia do Cliente &amp; Orientações de Contestação</h3>
-            <p class="text-[11px] text-navy/65">Informações oficiais para locador(a), locatário(a) e administradora</p>
-          </div>
-          <p><strong>1. Prazo de Contestação (96 horas):</strong> Após o recebimento deste laudo de vistoria, as partes dispõem do prazo contratual de <strong>96 (noventa e seis) horas corridas</strong> para apontar eventuais divergências, omissões ou avarias não registradas.</p>
-          <p><strong>2. Chamado Único:</strong> Todas as solicitações de revisão ou contestação deverão ser encaminhadas em um <strong>único chamado/protocolo</strong>, acompanhadas de descrição objetiva e evidências fotográficas ou em vídeo de cada item contestado.</p>
-          <p><strong>3. Funcionamento e Instalações:</strong> Eventuais testes de parte elétrica, hidráulica, eletrodomésticos, aquecedores, registros, torneiras e descargas refletem exclusivamente o estado observado no momento da vistoria. Recomenda-se conferir a voltagem (110V/220V) de todas as tomadas antes da ligação de equipamentos.</p>
-          <p><strong>4. Conservação e Devolução:</strong> Conforme a Lei nº 8.245/91 (Art. 23, III), ao término da locação o imóvel deverá ser devolvido nas mesmas condições de conservação, pintura e funcionamento registradas neste laudo, ressalvadas as deteriorações decorrentes de seu uso normal.</p>
-          <div class="bg-ice rounded-xl p-3 border border-navy/10 text-[11px] text-navy/75">
-            <strong>Acesso às Mídias &amp; Personalização:</strong> Área destinada à inserção da logomarca, contatos, QR Codes de acesso às fotos/vídeos em alta resolução e canal oficial de atendimento da imobiliária responsável.
+          <div class="text-right text-[9px] text-navy/75">
+            <div class="font-bold">${escapeHtml(m.tipo)} • Nº ${escapeHtml(m.numero || 'S/N')}</div>
+            <div>${escapeHtml(m.cliente)}</div>
           </div>
         </div>
       `;
     }
 
-    /* =========================================================================
-       AMBIENTES + CÂMERA CONTÍNUA + ÁUDIO ININTERRUPTO
-       ========================================================================= */
-    function openRoomModal() {
-      document.getElementById('roomPresetList').innerHTML = ROOM_PRESETS.map(name => `
-        <button onclick="addRoom('${name}')" class="px-3 py-2 rounded-xl bg-ice hover:bg-skyapp hover:text-white text-xs font-bold text-navy text-left transition">${name}</button>
-      `).join('');
-      const modal = document.getElementById('roomModal');
-      modal.classList.remove('hidden'); modal.classList.add('flex');
-    }
-
-    function closeRoomModal() {
-      const modal = document.getElementById('roomModal');
-      modal.classList.add('hidden'); modal.classList.remove('flex');
-    }
-
-    function addCustomRoom() {
-      const inp = document.getElementById('customRoomName');
-      const val = inp.value.trim();
-      if (!val) return;
-      inp.value = '';
-      addRoom(val);
-    }
-
-    function addRoom(baseName) {
-      const cleanBase = String(baseName || '').trim();
-      if (!cleanBase) return;
-      const count = state.rooms.filter(r => r.name === cleanBase || r.name.startsWith(cleanBase + ' (')).length;
-      const finalName = count === 0 ? cleanBase : `${cleanBase} (${count + 1})`;
-      const newRoom = { id: uid(), name: finalName, media: [] };
-      state.rooms.push(newRoom);
-      activeRoomId = newRoom.id;
-      closeRoomModal();
-      saveState();
-      renderPage2();
-      renderBottomBar();
-    }
-
-    async function removeRoom(roomId) {
-      state.rooms = state.rooms.filter(r => r.id !== roomId);
-      if (activeRoomId === roomId) activeRoomId = state.rooms[0]?.id || null;
-      await saveState();
-      renderPage2();
-      renderBottomBar();
-      showToast('Ambiente removido.');
-    }
-
-    async function handleRoomPhotos(roomId, input) {
-      const room = state.rooms.find(r => r.id === roomId);
-      if (!room || !input.files?.length) return;
-      isAnalyzing = true;
-      renderPage2();
-
-      const voiceHint = pendingVoiceNote.trim();
-      for (const file of Array.from(input.files)) {
-        const stamped = await stampPhotoDataUrl(file);
-        const ai = await analyzeImageOffline(stamped.dataUrl, room.name, voiceHint, null);
-        room.media.push({
-          id: uid(),
-          type: 'photo',
-          dataUrl: stamped.dataUrl,
-          timestamp: stamped.timestamp,
-          category: ai.category,
-          color: ai.color,
-          estado: ai.attention ? 'Em regular estado' : 'Em bom estado',
-          attention: ai.attention,
-          issueText: ai.issueText,
-          darkAlert: ai.darkAlert
-        });
-      }
-
-      pendingVoiceNote = '';
-      isAnalyzing = false;
-      input.value = '';
-      await saveState();
-      renderPage2();
-      renderBottomBar();
-      showToast('Foto(s) adicionada(s)!');
-    }
-
-    function updateMedia(roomId, mediaId, field, value) {
-      const room = state.rooms.find(r => r.id === roomId);
-      const item = room?.media.find(m => m.id === mediaId);
-      if (!item) return;
-      item[field] = value;
-      saveState();
-      if (field === 'attention') renderPage2();
-    }
-
-    async function deleteMedia(roomId, mediaId) {
-      const room = state.rooms.find(r => r.id === roomId);
-      if (!room) return;
-      room.media = room.media.filter(m => m.id !== mediaId);
-      await saveState();
-      renderPage2();
-      renderBottomBar();
-      showToast('Foto excluída.');
-    }
-
-    function sortByStandardOrder(mediaArr) {
-      return [...mediaArr].sort((a, b) => {
-        const ia = STANDARD_ORDER.indexOf(a.category);
-        const ib = STANDARD_ORDER.indexOf(b.category);
-        return (ia === -1 ? 999 : ia) - (ib === -1 ? 999 : ib);
-      });
-    }
-
-    function renderPage2() {
-      const el = document.getElementById('page2');
-      if (viewMode === 'review') {
-        renderReviewAndLaudo(el);
-        return;
-      }
-
-      const activeRoom = state.rooms.find(r => r.id === activeRoomId) || state.rooms[0] || null;
-      if (activeRoom) activeRoomId = activeRoom.id;
-
-      const tabsHtml = state.rooms.map((r, idx) => `
-        <button onclick="activeRoomId='${r.id}'; renderPage2();" class="px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 ${r.id === activeRoomId ? 'bg-navy text-white' : 'bg-ice text-navy'}">
-          ${idx + 1}. ${escapeHtml(r.name)} (${r.media.length})
-        </button>
-      `).join('');
-
-      let bodyHtml = '';
-      if (!activeRoom) {
-        bodyHtml = `
-          <div class="card p-6 text-center space-y-3">
-            <div class="text-sm font-extrabold text-navy">Nenhum ambiente adicionado ainda</div>
-            <p class="text-xs text-navy/65">Toque no botão abaixo para começar (ex.: Wc, Cozinha, Dormitório, Galpão).</p>
-            <button onclick="openRoomModal()" class="px-4 py-2.5 rounded-xl bg-skyapp text-white text-xs font-bold">+ Adicionar Primeiro Ambiente</button>
-          </div>
-        `;
-      } else {
-        const ordered = sortByStandardOrder(activeRoom.media);
-        bodyHtml = `
-          <div class="card p-4 space-y-3">
-            <div class="flex items-center justify-between gap-2">
-              <div>
-                <h2 class="text-base font-extrabold text-navy">${escapeHtml(activeRoom.name)}</h2>
-                <p class="text-[11px] text-navy/65">${activeRoom.media.length} foto(s) • Sem limite</p>
-              </div>
-              <button onclick="removeRoom('${activeRoom.id}')" class="text-[11px] font-bold text-red-600 px-2 py-1 rounded-lg bg-red-50">Excluir</button>
-            </div>
-
-            <!-- Áudio Contínuo -->
-            <div class="bg-ice rounded-xl p-3 space-y-2 border border-navy/10">
-              <div class="flex items-center justify-between gap-2">
-                <span class="text-[11px] font-bold text-navy">Áudio contínuo (classifica a próxima foto)</span>
-                <button id="pageMicBtn" onclick="toggleVoiceNote()" class="px-3 py-1.5 rounded-xl text-xs font-bold ${wantListening ? 'bg-red-600 text-white animate-pulse' : 'bg-navy text-white'}">
-                  ${wantListening ? '⏹ Parar gravação' : '🎤 Gravar contínuo'}
-                </button>
-              </div>
-              <input id="pageVoiceInput" type="text" value="${escapeHtml(pendingVoiceNote)}" oninput="pendingVoiceNote=this.value" placeholder="Fale ex.: torneira, armário, vaso sanitário ou risco na parede..." class="w-full px-3 py-1.5 rounded-lg bg-white border border-navy/10 text-xs" />
-            </div>
-
-            <!-- Câmera Contínua (NÃO FECHA!) + Galeria -->
-            <div class="grid grid-cols-2 gap-2">
-              <button onclick="openContinuousCamera('${activeRoom.id}')" class="py-3 px-3 rounded-xl bg-skyapp text-white text-xs font-bold text-center shadow-sm">
-                📷 Abrir Câmera Contínua
-              </button>
-              <label class="cursor-pointer py-3 px-3 rounded-xl bg-navy text-white text-xs font-bold text-center shadow-sm">
-                🖼 Subir da Galeria
-                <input type="file" accept="image/*" multiple class="hidden" onchange="handleRoomPhotos('${activeRoom.id}', this)" />
-              </label>
-            </div>
-
-            ${isAnalyzing ? `<div class="text-center text-xs font-bold text-skyapp py-2">Processando foto(s)...</div>` : ''}
-          </div>
-
-          <div class="space-y-2.5">
-            ${ordered.map((m, i) => `
-              <div class="card p-3 space-y-2">
-                <div class="flex gap-3 items-start">
-                  <img src="${m.dataUrl}" class="w-20 h-20 object-cover rounded-xl border border-navy/10 shrink-0" />
-                  <div class="flex-1 min-w-0 space-y-1.5">
-                    <div class="flex items-center justify-between gap-1">
-                      <span class="text-[11px] font-extrabold text-skyapp">Foto ${i + 1}</span>
-                      <button onclick="deleteMedia('${activeRoom.id}','${m.id}')" class="text-[11px] font-bold text-red-600">Excluir</button>
-                    </div>
-                    <select onchange="updateMedia('${activeRoom.id}','${m.id}','category',this.value)" class="w-full px-2 py-1 rounded-lg bg-ice border border-navy/10 text-xs font-bold text-navy">
-                      ${STANDARD_ORDER.map(cat => `<option value="${cat}" ${m.category === cat ? 'selected' : ''}>${cat}</option>`).join('')}
-                    </select>
-                    <div class="grid grid-cols-2 gap-1.5">
-                      <select onchange="updateMedia('${activeRoom.id}','${m.id}','color',this.value)" class="px-2 py-1 rounded-lg bg-ice border border-navy/10 text-[11px] font-semibold">
-                        ${COLOR_OPTIONS.map(c => `<option value="${c}" ${m.color === c ? 'selected' : ''}>Cor: ${c}</option>`).join('')}
-                      </select>
-                      <select onchange="updateMedia('${activeRoom.id}','${m.id}','estado',this.value)" class="px-2 py-1 rounded-lg bg-ice border border-navy/10 text-[11px] font-semibold">
-                        ${ESTADO_OPTIONS.map(e => `<option value="${e}" ${m.estado === e ? 'selected' : ''}>${e}</option>`).join('')}
-                      </select>
-                    </div>
-                  </div>
-                </div>
-                ${m.darkAlert ? `<div class="text-[11px] font-bold text-amber-700 bg-amber-50 px-2.5 py-1 rounded-lg">⚠ Foto escura — considere refazer ou excluir.</div>` : ''}
-                <div class="flex items-center gap-2">
-                  <button onclick="updateMedia('${activeRoom.id}','${m.id}','attention',${!m.attention})" class="px-2.5 py-1 rounded-lg text-[11px] font-bold ${m.attention ? 'bg-red-600 text-white' : 'bg-ice text-navy'}">
-                    ${m.attention ? '⚠ Requer atenção' : 'OK (sem avaria)'}
-                  </button>
-                  <input type="text" value="${escapeHtml(m.issueText)}" oninput="updateMedia('${activeRoom.id}','${m.id}','issueText',this.value)" placeholder="Observação da foto..." class="flex-1 px-2.5 py-1 rounded-lg bg-ice border border-navy/10 text-[11px]" />
-                </div>
-              </div>
-            `).join('')}
-          </div>
-        `;
-      }
-
-      el.innerHTML = `
-        <div class="card p-3 space-y-2">
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-xs font-extrabold text-navy">Ambientes (${state.rooms.length})</span>
-            <button onclick="openRoomModal()" class="px-3 py-1.5 rounded-xl bg-skyapp text-white text-xs font-bold">+ Ambiente</button>
-          </div>
-          <div class="flex gap-2 overflow-x-auto pb-1">${tabsHtml}</div>
+    function renderPrintFooter(m) {
+      return `
+        <div class="print-footer">
+          <span><strong>IA Vistorias</strong> — Laudos e Vistorias com IA Preditiva</span>
+          <span>Vistoria Nº ${escapeHtml(m.numero || 'S/N')} • ${escapeHtml(m.dataHora)}</span>
         </div>
-        ${bodyHtml}
       `;
     }
 
@@ -1198,9 +1018,16 @@ Responda SOMENTE em JSON válido no formato:
       const m = state.meta;
       const totalFotos = state.rooms.reduce((a, r) => a + r.media.length, 0);
       const totalAtencao = state.rooms.reduce((a, r) => a + r.media.filter(x => x.attention).length, 0);
+      const pHeader = renderPrintHeader(m);
+      const pFooter = renderPrintFooter(m);
+
+      const medidoresList = [];
+      if (m.medidorAgua && m.medidorAgua.trim()) medidoresList.push(`Água: ${escapeHtml(m.medidorAgua.trim())}`);
+      if (m.medidorLuz && m.medidorLuz.trim()) medidoresList.push(`Luz: ${escapeHtml(m.medidorLuz.trim())}`);
 
       el.innerHTML = `
         <div class="card p-5 space-y-3 print-page">
+          ${pHeader}
           <div class="flex items-center justify-between border-b border-navy/10 pb-3">
             <div>
               <div class="font-brand font-black text-xl text-navy">IA Vistorias</div>
@@ -1211,33 +1038,34 @@ Responda SOMENTE em JSON válido no formato:
               <div>${escapeHtml(m.cliente)}</div>
             </div>
           </div>
-          ${m.fachadaFoto ? `<img src="${m.fachadaFoto}" class="w-full max-h-60 object-cover rounded-xl border border-navy/10" />` : ''}
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-            <div><strong>Endereço:</strong> ${escapeHtml(m.endereco || '—')}</div>
+          ${m.fachadaFoto ? `<img src="${m.fachadaFoto}" class="w-full max-h-64 object-contain bg-ice rounded-xl border border-navy/10" />` : ''}
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs bg-ice/60 p-3 rounded-xl border border-navy/10">
+            <div><strong>Número da Vistoria:</strong> ${escapeHtml(m.numero || '—')}</div>
+            <div><strong>Tipo / Modelo:</strong> ${escapeHtml(m.tipo)} • ${escapeHtml(m.modelo)}</div>
+            <div><strong>Cliente / Imobiliária:</strong> ${escapeHtml(m.cliente || '—')}</div>
+            <div><strong>Mobiliado:</strong> ${escapeHtml(m.mobiliado)}</div>
+            <div class="sm:col-span-2"><strong>Endereço:</strong> ${escapeHtml(m.endereco || '—')}</div>
             <div><strong>Localização:</strong> ${escapeHtml(m.localizacao)}</div>
-            <div><strong>Modelo:</strong> ${escapeHtml(m.modelo)} • Mobiliado: ${escapeHtml(m.mobiliado)}</div>
             <div><strong>Vistoriador(a):</strong> ${escapeHtml(m.vistoriador || '—')}</div>
-            ${(() => {
-              const medidores = [];
-              if (m.medidorAgua && m.medidorAgua.trim()) medidores.push(`Água ${escapeHtml(m.medidorAgua.trim())}`);
-              if (m.medidorLuz && m.medidorLuz.trim()) medidores.push(`Luz ${escapeHtml(m.medidorLuz.trim())}`);
-              return medidores.length ? `<div><strong>Medidores:</strong> ${medidores.join(' | ')}</div>` : '';
-            })()}
-            <div><strong>Chaves/Controles:</strong> ${escapeHtml(m.chavesQtd || '—')}</div>
+            ${medidoresList.length ? `<div class="sm:col-span-2"><strong>Medidores:</strong> ${medidoresList.join(' | ')}</div>` : ''}
+            <div class="sm:col-span-2"><strong>Chaves / Controles:</strong> ${escapeHtml(m.chavesQtd || '—')}</div>
           </div>
           ${(m.chavesFoto || m.medidorAguaFoto || m.medidorLuzFoto) ? `
             <div class="grid grid-cols-3 gap-2 pt-1">
-              ${m.chavesFoto ? `<div class="space-y-1"><img src="${m.chavesFoto}" class="w-full h-24 object-cover rounded-lg border border-navy/10" /><div class="text-[10px] font-bold text-navy/70 text-center">Chaves/Controles</div></div>` : ''}
-              ${m.medidorAguaFoto ? `<div class="space-y-1"><img src="${m.medidorAguaFoto}" class="w-full h-24 object-cover rounded-lg border border-navy/10" /><div class="text-[10px] font-bold text-navy/70 text-center">Medidor Água</div></div>` : ''}
-              ${m.medidorLuzFoto ? `<div class="space-y-1"><img src="${m.medidorLuzFoto}" class="w-full h-24 object-cover rounded-lg border border-navy/10" /><div class="text-[10px] font-bold text-navy/70 text-center">Medidor Luz</div></div>` : ''}
+              ${m.chavesFoto ? `<div class="space-y-1"><img src="${m.chavesFoto}" class="w-full max-h-32 object-contain bg-ice rounded-lg border border-navy/10" /><div class="text-[10px] font-bold text-navy/70 text-center">Chaves/Controles</div></div>` : ''}
+              ${m.medidorAguaFoto ? `<div class="space-y-1"><img src="${m.medidorAguaFoto}" class="w-full max-h-32 object-contain bg-ice rounded-lg border border-navy/10" /><div class="text-[10px] font-bold text-navy/70 text-center">Medidor Água</div></div>` : ''}
+              ${m.medidorLuzFoto ? `<div class="space-y-1"><img src="${m.medidorLuzFoto}" class="w-full max-h-32 object-contain bg-ice rounded-lg border border-navy/10" /><div class="text-[10px] font-bold text-navy/70 text-center">Medidor Luz</div></div>` : ''}
             </div>
           ` : ''}
-          <div class="bg-ice p-3 rounded-xl text-[11px] text-navy/80 leading-relaxed">
-            <strong>Termos da Vistoria (Lei nº 8.245/91):</strong> O presente laudo registra fielmente o estado de conservação e funcionamento do imóvel na data da vistoria (Art. 22, V e Art. 23, III). Todas as fotografias integram este documento como anexo probatório.
+          <div class="bg-ice p-3 rounded-xl text-[11px] text-navy/80 leading-relaxed space-y-1">
+            <div><strong>Termos da Vistoria (Lei nº 8.245/91):</strong> O presente laudo registra fielmente o estado de conservação, pintura, limpeza e funcionamento do imóvel na data da vistoria (Art. 22, V e Art. 23, III). Todas as fotografias integram este documento como anexo probatório.</div>
+            <div><strong>Voltagem &amp; Testes:</strong> Recomenda-se conferir a voltagem (110V/220V) de todas as tomadas antes da ligação de equipamentos. Testes elétricos e hidráulicos refletem exclusivamente a condição observada no ato da vistoria.</div>
           </div>
+          ${pFooter}
         </div>
 
         <div class="card p-5 space-y-3 print-page">
+          ${pHeader}
           <h2 class="text-sm font-extrabold text-navy">Resumo da Vistoria</h2>
           <div class="grid grid-cols-3 gap-2 text-center">
             <div class="bg-ice rounded-xl p-3"><div class="text-lg font-black text-navy">${state.rooms.length}</div><div class="text-[11px] font-semibold text-navy/70">Ambientes</div></div>
@@ -1262,17 +1090,19 @@ Responda SOMENTE em JSON válido no formato:
               `).join('')}
             </tbody>
           </table>
+          ${pFooter}
         </div>
 
         ${state.rooms.map((r, rIdx) => {
           const ordered = sortByStandardOrder(r.media);
           return `
             <div class="card p-5 space-y-3 print-page">
+              ${pHeader}
               <h3 class="text-sm font-extrabold text-navy border-b border-navy/10 pb-2">${rIdx + 1}. ${escapeHtml(r.name)}</h3>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 ${ordered.map((f, fIdx) => `
                   <div class="border border-navy/10 rounded-xl p-2 space-y-1.5 avoid-break">
-                    <img src="${f.dataUrl}" class="w-full h-44 object-cover rounded-lg" />
+                    <img src="${f.dataUrl}" class="w-full max-h-56 object-contain bg-ice rounded-lg" />
                     <div class="flex items-center justify-between gap-2">
                       <div class="text-[11px] font-bold text-navy">Foto ${rIdx + 1}.${fIdx + 1} — ${escapeHtml(f.category)}</div>
                       <button onclick="deleteMedia('${r.id}','${f.id}')" class="no-print text-[10px] font-bold text-red-600 px-2 py-0.5 rounded bg-red-50">Excluir</button>
@@ -1282,20 +1112,32 @@ Responda SOMENTE em JSON válido no formato:
                   </div>
                 `).join('')}
               </div>
+              ${pFooter}
             </div>
           `;
         }).join('')}
 
-        <div class="card p-5 space-y-2 text-xs text-navy/80">
-          <h3 class="text-sm font-extrabold text-navy">Guia do Cliente &amp; Contestação (96h)</h3>
-          <p>Espaço reservado para personalização da imobiliária (White-Label), QR Codes de acesso às mídias e canal de contestação em chamado único dentro do prazo contratual de 96 horas.</p>
+        <div class="card p-5 space-y-3 text-xs text-navy/80 leading-relaxed avoid-break">
+          ${pHeader}
+          <div class="border-b border-navy/10 pb-2">
+            <h3 class="text-sm font-extrabold text-navy">Guia do Cliente &amp; Orientações de Contestação</h3>
+            <p class="text-[11px] text-navy/65">Informações oficiais para locador(a), locatário(a) e administradora</p>
+          </div>
+          <p><strong>1. Prazo de Contestação (96 horas):</strong> Após o recebimento deste laudo de vistoria, as partes dispõem do prazo contratual de <strong>96 (noventa e seis) horas corridas</strong> para apontar eventuais divergências, omissões ou avarias não registradas.</p>
+          <p><strong>2. Chamado Único:</strong> Todas as solicitações de revisão ou contestação deverão ser encaminhadas em um <strong>único chamado/protocolo</strong>, acompanhadas de descrição objetiva e evidências fotográficas ou em vídeo de cada item contestado.</p>
+          <p><strong>3. Funcionamento e Instalações:</strong> Eventuais testes de parte elétrica, hidráulica, eletrodomésticos, aquecedores, registros, torneiras e descargas refletem exclusivamente o estado observado no momento da vistoria. Recomenda-se conferir a voltagem (110V/220V) de todas as tomadas antes da ligação de equipamentos.</p>
+          <p><strong>4. Conservação e Devolução:</strong> Conforme a Lei nº 8.245/91 (Art. 23, III), ao término da locação o imóvel deverá ser devolvido nas mesmas condições de conservação, pintura e funcionamento registradas neste laudo, ressalvadas as deteriorações decorrentes de seu uso normal.</p>
+          <div class="bg-ice rounded-xl p-3 border border-navy/10 text-[11px] text-navy/75">
+            <strong>Acesso às Mídias &amp; Personalização:</strong> Área destinada à inserção da logomarca, contatos, QR Codes de acesso às fotos/vídeos em alta resolução e canal oficial de atendimento da imobiliária responsável.
+          </div>
+          ${pFooter}
         </div>
       `;
     }
 
     window.addEventListener('DOMContentLoaded', async () => {
       await loadState();
-      goPage(1);
+      render();
     });
   </script>
 </body>
