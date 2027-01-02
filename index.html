@@ -35,7 +35,7 @@
     .chip.active { background: var(--sky); border-color: var(--sky); color: #fff; }
     .avoid-break { break-inside: avoid; page-break-inside: avoid; }
     @media print {
-      header, #bottomBar, .no-print { display: none !important; }
+      header, #bottomBar, #cameraOverlay, .no-print { display: none !important; }
       body { background: #fff !important; }
       .card { box-shadow: none !important; border: none !important; }
       .print-page { page-break-after: always; }
@@ -44,7 +44,7 @@
 </head>
 <body class="min-h-screen pb-24">
 
-  <!-- ===================== CABEÇALHO LIMPO (SEM ABAS DE PASSO A PASSO) ===================== -->
+  <!-- ===================== CABEÇALHO LIMPO ===================== -->
   <header class="sticky top-0 z-30 bg-white border-b border-navy/10 shadow-sm no-print">
     <div class="max-w-2xl mx-auto px-3 pt-2.5 pb-2 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2">
@@ -59,7 +59,7 @@
           <div class="text-[11px] font-medium text-navy/65 flex items-center gap-1.5 mt-0.5">
             <span class="inline-block w-2 h-2 rounded-full bg-skyapp"></span>
             <span>IA Offline Ativa</span>
-            <span class="text-[10px] font-bold text-skyapp">• v5.0</span>
+            <span class="text-[10px] font-bold text-skyapp">• v5.1</span>
           </div>
         </div>
       </div>
@@ -69,7 +69,6 @@
       </div>
     </div>
 
-    <!-- Banner de Marca -->
     <div class="max-w-2xl mx-auto px-3 pb-2.5">
       <div class="bg-navy text-white rounded-xl px-3 py-1.5 text-center text-[11px] font-bold tracking-wide shadow-sm">
         Laudos e Vistorias com <span class="text-sky-300">IA Preditiva</span>
@@ -82,12 +81,52 @@
     <section id="page2" class="space-y-4 hidden"></section>
   </main>
 
-  <!-- Toast / Mensagem (substitui alert) -->
-  <div id="toastBox" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-xl bg-navy text-white text-xs font-bold shadow-lg max-w-[92vw] text-center"></div>
+  <!-- Toast / Mensagem -->
+  <div id="toastBox" class="fixed top-20 left-1/2 -translate-x-1/2 z-[70] hidden px-4 py-2.5 rounded-xl bg-navy text-white text-xs font-bold shadow-lg max-w-[92vw] text-center"></div>
 
   <!-- Barra Inferior Fixa -->
   <div id="bottomBar" class="fixed bottom-0 inset-x-0 bg-white border-t border-navy/10 px-3 py-2.5 z-20 no-print">
     <div class="max-w-2xl mx-auto flex items-center justify-between gap-2" id="bottomBarContent"></div>
+  </div>
+
+  <!-- ===================== CÂMERA CONTÍNUA EM TELA CHEIA (NÃO FECHA A CADA FOTO!) ===================== -->
+  <div id="cameraOverlay" class="fixed inset-0 z-[60] bg-black hidden flex-col justify-between no-print">
+    <!-- Topo da câmera -->
+    <div class="p-3 bg-gradient-to-b from-black/80 to-transparent flex items-center justify-between gap-2 text-white">
+      <div>
+        <div id="camRoomTitle" class="text-sm font-extrabold leading-none">Ambiente</div>
+        <div id="camCounter" class="text-[11px] text-sky-300 font-bold mt-1">0 foto(s) nesta sessão</div>
+      </div>
+      <button onclick="closeContinuousCamera()" class="px-3.5 py-2 rounded-xl bg-skyapp text-white text-xs font-extrabold">✓ Concluir Fotos</button>
+    </div>
+
+    <!-- Vídeo ao vivo -->
+    <div class="relative flex-1 flex items-center justify-center overflow-hidden">
+      <video id="camVideo" autoplay playsinline muted class="w-full h-full object-cover"></video>
+      <div id="camFlash" class="absolute inset-0 bg-white opacity-0 pointer-events-none transition-opacity duration-150"></div>
+      <div id="camLiveNote" class="hidden absolute bottom-3 left-3 right-3 bg-black/70 text-white text-xs font-semibold px-3 py-2 rounded-xl border border-white/20"></div>
+    </div>
+
+    <!-- Controles inferiores da câmera -->
+    <div class="bg-black/90 px-3 pt-2.5 pb-5 space-y-2.5">
+      <!-- Seleção rápida de item (1 toque) -->
+      <div class="flex gap-1.5 overflow-x-auto pb-1" id="camQuickCats"></div>
+
+      <!-- Microfone contínuo + Disparo -->
+      <div class="flex items-center justify-around gap-3">
+        <button id="camMicBtn" onclick="toggleVoiceNote()" class="px-3.5 py-2.5 rounded-2xl text-xs font-extrabold bg-white/15 text-white border border-white/20">
+          🎤 Áudio Contínuo
+        </button>
+
+        <button onclick="captureFromContinuousCamera()" class="w-16 h-16 rounded-full bg-white border-4 border-skyapp shadow-lg active:scale-90 transition flex items-center justify-center" aria-label="Tirar foto">
+          <span class="w-12 h-12 rounded-full bg-skyapp"></span>
+        </button>
+
+        <button onclick="closeContinuousCamera()" class="px-3.5 py-2.5 rounded-2xl text-xs font-extrabold bg-white/15 text-white border border-white/20">
+          Sair
+        </button>
+      </div>
+    </div>
   </div>
 
   <!-- Modal Adicionar Ambiente -->
@@ -107,7 +146,7 @@
 
   <script>
     /* =========================================================================
-       BANCO OFFLINE (INDEXEDDB) — SEM LIMITE CURTO DE FOTOS (AGUENTA GALPÃO!)
+       BANCO OFFLINE (INDEXEDDB) — SEM LIMITE CURTO DE FOTOS
        ========================================================================= */
     const DB_NAME = 'ia_vistorias_v5_db';
     const STORE_NAME = 'kv';
@@ -120,8 +159,10 @@
 
     const STANDARD_ORDER = [
       'Parede',
+      'Revestimento / Azulejo',
       'Teto',
-      'Piso e rodapés',
+      'Piso',
+      'Rodapé',
       'Luminária',
       'Tomadas / interruptores',
       'Porta, batentes e guarnições',
@@ -142,14 +183,24 @@
     const COLOR_OPTIONS = ['branca','bege','cinza','marrom','preta','prata','azul','verde','amarela','lilás','vermelha'];
     const ESTADO_OPTIONS = ['Em bom estado','Em bom estado e funcionando','Pintura nova','Pintura usada','Em regular estado','Em mau estado'];
 
+    // Opcional: chave da API Gemini (se preenchida no app ou ambiente) para visão multimodal de alta precisão
+    const apiKey = "";
     let state = defaultState();
     let currentPage = 1;
     let activeRoomId = null;
-    let viewMode = 'capture'; // 'capture' | 'review'
+    let viewMode = 'capture';
     let isAnalyzing = false;
+
+    // Áudio contínuo (só para quando o usuário mandar parar!)
     let pendingVoiceNote = '';
+    let wantListening = false;
     let isListeningVoice = false;
     let recognition = null;
+
+    // Câmera contínua
+    let camStream = null;
+    let camSessionCount = 0;
+    let camSelectedCat = 'Auto (IA / Voz)';
 
     function defaultState() {
       return {
@@ -168,8 +219,6 @@
           medidorAguaFoto: '',
           medidorLuz: '',
           medidorLuzFoto: '',
-          medidorGas: '',
-          medidorGasFoto: '',
           chavesQtd: '',
           chavesFoto: '',
           obsFaxinado: true,
@@ -186,7 +235,7 @@
       box.textContent = msg;
       box.classList.remove('hidden');
       clearTimeout(window.__toastTimer);
-      window.__toastTimer = setTimeout(() => box.classList.add('hidden'), 3200);
+      window.__toastTimer = setTimeout(() => box.classList.add('hidden'), 3000);
     }
 
     function openDB() {
@@ -251,6 +300,7 @@
     }
 
     async function resetarVistoria() {
+      stopVoiceHard();
       state = defaultState();
       activeRoomId = null;
       viewMode = 'capture';
@@ -301,46 +351,229 @@
     }
 
     /* =========================================================================
-       DITADO POR VOZ (MICROFONE PARA AUXILIAR A IA)
+       ÁUDIO CONTÍNUO (ININTERRUPTO — SÓ PARA QUANDO VOCÊ MANDAR PARAR)
        ========================================================================= */
-    function toggleVoiceNote() {
+    function stopVoiceHard() {
+      wantListening = false;
+      isListeningVoice = false;
+      if (recognition) {
+        try { recognition.onend = null; recognition.stop(); } catch {}
+      }
+      updateVoiceUI();
+    }
+
+    function updateVoiceUI() {
+      const camMicBtn = document.getElementById('camMicBtn');
+      const camLiveNote = document.getElementById('camLiveNote');
+      if (camMicBtn) {
+        camMicBtn.className = wantListening
+          ? 'px-3.5 py-2.5 rounded-2xl text-xs font-extrabold bg-red-600 text-white animate-pulse border border-red-300'
+          : 'px-3.5 py-2.5 rounded-2xl text-xs font-extrabold bg-white/15 text-white border border-white/20';
+        camMicBtn.textContent = wantListening ? '⏹ Parar Áudio' : '🎤 Áudio Contínuo';
+      }
+      if (camLiveNote) {
+        if (pendingVoiceNote.trim()) {
+          camLiveNote.textContent = '🎤 ' + pendingVoiceNote.trim();
+          camLiveNote.classList.remove('hidden');
+        } else {
+          camLiveNote.classList.add('hidden');
+        }
+      }
+      if (currentPage === 2 && viewMode === 'capture') {
+        const pageMicBtn = document.getElementById('pageMicBtn');
+        const pageVoiceInput = document.getElementById('pageVoiceInput');
+        if (pageMicBtn) {
+          pageMicBtn.className = wantListening
+            ? 'px-3 py-1.5 rounded-xl text-xs font-bold bg-red-600 text-white animate-pulse'
+            : 'px-3 py-1.5 rounded-xl text-xs font-bold bg-navy text-white';
+          pageMicBtn.textContent = wantListening ? '⏹ Parar gravação' : '🎤 Gravar contínuo';
+        }
+        if (pageVoiceInput && document.activeElement !== pageVoiceInput) {
+          pageVoiceInput.value = pendingVoiceNote;
+        }
+      }
+    }
+
+    function startRecognitionLoop() {
       const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SpeechRec) {
         showToast('Reconhecimento de voz não disponível neste navegador.');
-        return;
-      }
-      if (isListeningVoice && recognition) {
-        recognition.stop();
-        isListeningVoice = false;
-        renderPage2();
+        wantListening = false;
+        updateVoiceUI();
         return;
       }
       recognition = new SpeechRec();
       recognition.lang = 'pt-BR';
+      recognition.continuous = true;
       recognition.interimResults = false;
-      recognition.maxAlternatives = 1;
-      isListeningVoice = true;
-      renderPage2();
+
+      recognition.onstart = () => {
+        isListeningVoice = true;
+        updateVoiceUI();
+      };
 
       recognition.onresult = event => {
-        const transcript = event.results[0][0].transcript;
-        pendingVoiceNote = (pendingVoiceNote ? pendingVoiceNote + '. ' : '') + transcript;
-        showToast(`Voz captada: "${transcript}"`);
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          if (event.results[i].isFinal) {
+            const chunk = event.results[i][0].transcript.trim();
+            if (chunk) {
+              pendingVoiceNote = (pendingVoiceNote ? pendingVoiceNote + '. ' : '') + chunk;
+              updateVoiceUI();
+            }
+          }
+        }
       };
-      recognition.onerror = () => {
-        isListeningVoice = false;
-        showToast('Não foi possível captar áudio.');
-        renderPage2();
+
+      recognition.onerror = e => {
+        if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
+          wantListening = false;
+          isListeningVoice = false;
+          showToast('Permissão de microfone negada.');
+          updateVoiceUI();
+        }
       };
+
+      // Reinicia automaticamente se o navegador der pausa de silêncio
       recognition.onend = () => {
         isListeningVoice = false;
-        renderPage2();
+        if (wantListening) {
+          setTimeout(() => {
+            if (wantListening) {
+              try { startRecognitionLoop(); } catch {}
+            }
+          }, 250);
+        } else {
+          updateVoiceUI();
+        }
       };
-      recognition.start();
+
+      try {
+        recognition.start();
+      } catch {
+        // se já estava rodando, ignora
+      }
+    }
+
+    function toggleVoiceNote() {
+      if (wantListening) {
+        stopVoiceHard();
+        showToast('Gravação de áudio parada.');
+      } else {
+        wantListening = true;
+        startRecognitionLoop();
+        showToast('Áudio contínuo ligado! Só para quando você clicar em Parar.');
+      }
     }
 
     /* =========================================================================
-       IA OFFLINE: CLASSIFICAÇÃO AUTOMÁTICA + COR PREDOMINANTE HSV/HSL + LUZ
+       CÂMERA CONTÍNUA EM TELA CHEIA (TIRA VÁRIAS FOTOS SEM FECHAR!)
+       ========================================================================= */
+    function renderCamQuickCats() {
+      const cats = ['Auto (IA / Voz)', 'Parede', 'Revestimento / Azulejo', 'Teto', 'Piso', 'Rodapé', 'Luminária', 'Janela', 'Porta, batentes e guarnições', 'Pia', 'Torneira', 'Vaso sanitário', 'Box', 'Chuveiro', 'Armário / Gabinete', 'Espelho', 'Tomadas / interruptores'];
+      document.getElementById('camQuickCats').innerHTML = cats.map(c => {
+        const shortLabel = c === 'Porta, batentes e guarnições' ? 'Porta' : (c === 'Armário / Gabinete' ? 'Armário' : (c === 'Tomadas / interruptores' ? 'Tomadas' : (c === 'Revestimento / Azulejo' ? 'Azulejo' : c)));
+        const active = camSelectedCat === c;
+        return `<button onclick="camSelectedCat='${c}'; renderCamQuickCats();" class="shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-bold border ${active ? 'bg-skyapp border-skyapp text-white' : 'bg-white/10 border-white/20 text-white'}">${shortLabel}</button>`;
+      }).join('');
+    }
+
+    async function openContinuousCamera(roomId) {
+      const room = state.rooms.find(r => r.id === roomId);
+      if (!room) return;
+      activeRoomId = roomId;
+      camSessionCount = 0;
+      document.getElementById('camRoomTitle').textContent = room.name;
+      document.getElementById('camCounter').textContent = `0 foto(s) nesta sessão • Total no ambiente: ${room.media.length}`;
+      renderCamQuickCats();
+      updateVoiceUI();
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        showToast('Câmera ao vivo indisponível. Use "Subir da Galeria".');
+        return;
+      }
+
+      try {
+        camStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } },
+          audio: false
+        });
+        const video = document.getElementById('camVideo');
+        video.srcObject = camStream;
+        const ov = document.getElementById('cameraOverlay');
+        ov.classList.remove('hidden');
+        ov.classList.add('flex');
+      } catch {
+        showToast('Permissão de câmera negada ou não suportada neste aparelho.');
+      }
+    }
+
+    function closeContinuousCamera() {
+      if (camStream) {
+        camStream.getTracks().forEach(t => t.stop());
+        camStream = null;
+      }
+      const ov = document.getElementById('cameraOverlay');
+      ov.classList.add('hidden');
+      ov.classList.remove('flex');
+      renderPage2();
+      renderBottomBar();
+    }
+
+    async function captureFromContinuousCamera() {
+      const room = state.rooms.find(r => r.id === activeRoomId);
+      const video = document.getElementById('camVideo');
+      if (!room || !video || !video.videoWidth) return;
+
+      // Efeito flash visual
+      const flash = document.getElementById('camFlash');
+      flash.style.opacity = '0.85';
+      setTimeout(() => { flash.style.opacity = '0'; }, 120);
+
+      const maxDim = 960;
+      const scale = Math.min(1, maxDim / Math.max(video.videoWidth, video.videoHeight));
+      const w = Math.round(video.videoWidth * scale);
+      const h = Math.round(video.videoHeight * scale);
+      const c = document.createElement('canvas');
+      c.width = w; c.height = h;
+      const ctx = c.getContext('2d');
+      ctx.drawImage(video, 0, 0, w, h);
+
+      const ts = new Date().toLocaleString('pt-BR');
+      const label = `IA Vistorias • ${state.meta.numero || 'S/N'} • ${ts}`;
+      ctx.fillStyle = 'rgba(21,50,82,0.82)';
+      ctx.fillRect(0, 0, Math.min(w, Math.max(240, label.length * 7.5)), 28);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = 'bold 12px Inter, sans-serif';
+      ctx.fillText(label, 8, 18);
+
+      const dataUrl = c.toDataURL('image/jpeg', 0.72);
+      const voiceHint = pendingVoiceNote.trim();
+      const manualCat = camSelectedCat !== 'Auto (IA / Voz)' ? camSelectedCat : null;
+
+      const ai = await analyzeImageOffline(dataUrl, room.name, voiceHint, manualCat);
+      room.media.push({
+        id: uid(),
+        type: 'photo',
+        dataUrl,
+        timestamp: ts,
+        category: ai.category,
+        color: ai.color,
+        estado: ai.attention ? 'Em regular estado' : 'Em bom estado',
+        attention: ai.attention,
+        issueText: ai.issueText,
+        darkAlert: ai.darkAlert
+      });
+
+      camSessionCount++;
+      pendingVoiceNote = '';
+      updateVoiceUI();
+      document.getElementById('camCounter').textContent = `${camSessionCount} foto(s) nesta sessão • Total: ${room.media.length}`;
+      saveState();
+      showToast(`Salva: ${ai.category} (${camSessionCount})`);
+    }
+
+    /* =========================================================================
+       CLASSIFICAÇÃO (VOZ / SELEÇÃO RÁPIDA + COR HSV)
        ========================================================================= */
     function classifyColorHSV(r, g, b) {
       const rn = r / 255, gn = g / 255, bn = b / 255;
@@ -358,10 +591,11 @@
       const v = max;
 
       if (v < 0.22) return 'preta';
-      if (s < 0.14) {
-        if (v > 0.78) return 'branca';
-        if (v > 0.55) return 'prata';
-        return 'cinza';
+      // Calibrado para luz interna de banheiro/casa: branco com sombra não vira "prata"
+      if (s < 0.16) {
+        if (v > 0.60) return 'branca';
+        if (v > 0.42) return 'cinza';
+        return 'prata';
       }
       if (h >= 15 && h <= 45) return v < 0.58 ? 'marrom' : 'bege';
       if (h > 45 && h <= 68) return 'amarela';
@@ -373,99 +607,160 @@
 
     function detectCategoryFromVoice(text) {
       const t = (text || '').toLowerCase();
-      if (/torneira/.test(t)) return 'Torneira';
+      if (/torneira|misturador/.test(t)) return 'Torneira';
       if (/sif[ãa]o/.test(t)) return 'Sifão';
-      if (/vaso|privada|descarga/.test(t)) return 'Vaso sanitário';
+      if (/vaso|privada|descarga|bacia|assento/.test(t)) return 'Vaso sanitário';
       if (/chuveiro|ducha/.test(t)) return 'Chuveiro';
       if (/box/.test(t)) return 'Box';
       if (/espelho/.test(t)) return 'Espelho';
-      if (/pia|cuba|lavat[óo]rio/.test(t)) return 'Pia';
-      if (/arm[áa]rio|gabinete|gaveta/.test(t)) return 'Armário / Gabinete';
+      if (/pia|cuba|lavat[óo]rio|bancada/.test(t)) return 'Pia';
+      if (/arm[áa]rio|gabinete|gaveta|m[óo]vel/.test(t)) return 'Armário / Gabinete';
       if (/porta|batente|guarni/.test(t)) return 'Porta, batentes e guarnições';
-      if (/janela|vidro|vitro/.test(t)) return 'Janela';
+      if (/janela|vidro|vitro|basculante/.test(t)) return 'Janela';
       if (/tomada|interruptor/.test(t)) return 'Tomadas / interruptores';
-      if (/lumin[áa]ria|l[âa]mpada|plafon/.test(t)) return 'Luminária';
-      if (/teto|forro/.test(t)) return 'Teto';
-      if (/piso|rodap[ée]|azulejo/.test(t)) return 'Piso e rodapés';
+      if (/lumin[áa]ria|l[âa]mpada|plafon|pendente|spot/.test(t)) return 'Luminária';
+      if (/teto|forro|gesso/.test(t)) return 'Teto';
+      if (/azulejo|revestimento|cer[âa]mica de parede/.test(t)) return 'Revestimento / Azulejo';
+      if (/rodap[ée]/.test(t)) return 'Rodapé';
+      if (/piso|porcelanato|laminado|taco/.test(t)) return 'Piso';
+      if (/ralo|registro/.test(t)) return 'Ralo / Registro';
       if (/parede|pintura/.test(t)) return 'Parede';
       return null;
     }
 
-    function analyzeImageOffline(dataUrl, roomName, voiceHint) {
+    /**
+     * Camada 1 (100% Offline): Detecta anomalias/sujidade em superfícies lisas (parede/teto/azulejo)
+     * dividindo a imagem em grade 6x6 e comparando cada célula com a mediana global.
+     */
+    function detectDirtOrStainOffline(ctx, w, h) {
+      const cols = 6, rows = 6;
+      const cw = Math.floor(w / cols), ch = Math.floor(h / rows);
+      const cellLumas = [];
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const d = ctx.getImageData(c * cw, r * ch, cw, ch).data;
+          let sum = 0, cnt = 0;
+          for (let i = 0; i < d.length; i += 4) {
+            sum += 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+            cnt++;
+          }
+          cellLumas.push(cnt ? sum / cnt : 128);
+        }
+      }
+      const sorted = [...cellLumas].sort((a, b) => a - b);
+      const median = sorted[Math.floor(sorted.length / 2)];
+      // Conta células significativamente mais escuras que a mediana (possível mancha/sujidade/infiltração)
+      const darkSpots = cellLumas.filter(l => (median - l) > 28).length;
+      const hasStain = darkSpots >= 2 && darkSpots <= 10;
+      return { hasStain, darkSpots };
+    }
+
+    /**
+     * Camada 2 (Online Multimodal - Gemini Vision): Classifica exatamente o objeto
+     * (Armário, Porta, Pia, Torneira, Vaso, Parede, etc.), cor real e sujidade/avarias.
+     */
+    async function analyzeWithVisionAI(dataUrl, roomName, voiceHint) {
+      if (!navigator.onLine) return null;
+      try {
+        const base64Data = dataUrl.split(',')[1];
+        if (!base64Data) return null;
+        const allowed = STANDARD_ORDER.join(', ');
+        const prompt = `Você é um vistoriador imobiliário brasileiro analisando uma foto do ambiente "${roomName}".
+Contexto falado pelo vistoriador (se houver): "${voiceHint || 'nenhum'}".
+Identifique o ITEM PRINCIPAL da foto escolhendo EXATAMENTE uma das categorias: [${allowed}].
+Verifique com rigor se há SUJIDADE, MANCHAS, FUROS, RISCOS, TRINCAS, INFILTRAÇÃO ou AVARIAS visíveis (principalmente em paredes, portas e armários).
+Responda SOMENTE em JSON válido no formato:
+{"category":"...", "color":"branca|bege|cinza|marrom|preta|prata|azul|verde|amarela|lilás|vermelha", "attention":true|false, "issueText":"descrição curta e objetiva em português (se houver sujidade/avaria ou detalhe importante)"}`;
+
+        const payload = {
+          contents: [{
+            role: 'user',
+            parts: [
+              { text: prompt },
+              { inlineData: { mimeType: 'image/jpeg', data: base64Data } }
+            ]
+          }],
+          generationConfig: { responseMimeType: 'application/json' }
+        };
+
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+        const res = await fetch(apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) return null;
+        const result = await res.json();
+        const text = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!text) return null;
+        const parsed = JSON.parse(text);
+        if (!parsed.category || !STANDARD_ORDER.includes(parsed.category)) return null;
+        return parsed;
+      } catch {
+        return null;
+      }
+    }
+
+    function analyzeImageOffline(dataUrl, roomName, voiceHint, manualCat) {
       return new Promise(resolve => {
         const img = new Image();
-        img.onload = () => {
-          const w = 160, h = 160;
+        img.onload = async () => {
+          const w = 120, h = 120;
           const canvas = document.createElement('canvas');
           canvas.width = w; canvas.height = h;
           const ctx = canvas.getContext('2d');
           ctx.drawImage(img, 0, 0, w, h);
-
-          const sampleRegion = (yStart, yEnd) => {
-            const data = ctx.getImageData(Math.floor(w * 0.2), yStart, Math.floor(w * 0.6), yEnd - yStart).data;
-            let sumL = 0, bright = 0, dark = 0, n = 0;
-            const counts = {};
-            for (let i = 0; i < data.length; i += 4) {
-              const r = data[i], g = data[i + 1], b = data[i + 2];
-              const luma = 0.299 * r + 0.587 * g + 0.114 * b;
-              n++;
-              if (luma > 240) bright++;
-              if (luma < 35) dark++;
-              if (luma <= 246 && luma >= 20) {
-                sumL += luma;
-                const c = classifyColorHSV(r, g, b);
-                counts[c] = (counts[c] || 0) + 1;
-              }
+          const data = ctx.getImageData(Math.floor(w * 0.25), Math.floor(h * 0.25), Math.floor(w * 0.5), Math.floor(h * 0.5)).data;
+          let sumL = 0, n = 0;
+          const counts = {};
+          for (let i = 0; i < data.length; i += 4) {
+            const r = data[i], g = data[i + 1], b = data[i + 2];
+            const luma = 0.299 * r + 0.587 * g + 0.114 * b;
+            n++;
+            if (luma <= 246 && luma >= 20) {
+              sumL += luma;
+              const c = classifyColorHSV(r, g, b);
+              counts[c] = (counts[c] || 0) + 1;
             }
-            const topColor = Object.entries(counts).sort((a, b) => b[1] - a[1])[0]?.[0] || 'branca';
-            return { avgL: n ? sumL / n : 128, brightRatio: bright / Math.max(1, n), darkRatio: dark / Math.max(1, n), color: topColor };
-          };
-
-          const top = sampleRegion(0, 50);
-          const mid = sampleRegion(50, 110);
-          const bot = sampleRegion(110, 160);
-
-          const isWC = /wc|banheiro|lavabo/i.test(roomName || '');
-          let category = 'Parede';
-          let aiNote = 'Superfície vertical analisada';
-
+          }
+          const avgL = n ? sumL / n : 128;
+          const topColor = Object.entries(counts).sort((a, b) => b[1] - a[1])[0]?.[0] || 'branca';
+          const stainCheck = detectDirtOrStainOffline(ctx, w, h);
           const voiceCat = detectCategoryFromVoice(voiceHint);
-          if (voiceCat) {
-            category = voiceCat;
-            aiNote = 'Classificado com auxílio da sua observação por voz';
-          } else if (top.brightRatio > 0.22 && mid.avgL < 165) {
-            category = 'Luminária';
-            aiNote = 'Ponto de luz intenso detectado no topo';
-          } else if (top.avgL > 180 && mid.avgL > 175 && bot.avgL > 165 && top.color === 'branca' && mid.color === 'branca') {
-            category = 'Teto';
-            aiNote = 'Área clara uniforme detectada';
-          } else if (bot.color === 'marrom' || bot.color === 'cinza' || (bot.avgL + 22 < top.avgL)) {
-            category = 'Piso e rodapés';
-            aiNote = 'Plano inferior com contraste de piso/rodapé';
-          } else if (mid.color === 'marrom' && bot.color === 'marrom') {
-            category = 'Porta, batentes e guarnições';
-            aiNote = 'Tom amadeirado predominante no centro';
-          } else if (isWC && (mid.color === 'prata' || mid.color === 'cinza') && top.brightRatio > 0.08) {
-            category = 'Torneira';
-            aiNote = 'Reflexo metálico detectado em WC';
+          const hasVoiceIssue = /risco|mancha|suj|quebr|solt|furo|trinca|infiltr|descasc|defeito|não funcion|sem vidro/i.test(voiceHint || '');
+
+          // Se não foi escolhido manualmente e houver internet, consulta a IA de Visão real
+          let vision = null;
+          if (!manualCat) {
+            vision = await analyzeWithVisionAI(dataUrl, roomName, voiceHint);
           }
 
-          const darkAlert = mid.avgL < 55;
-          const hasVoiceIssue = /risco|mancha|suj|quebr|solt|furo|trinca|infiltr|descasc|defeito|não funcion/i.test(voiceHint || '');
-          const possibleStain = (category === 'Parede' || category === 'Teto') && (mid.darkRatio > 0.08 && mid.avgL > 95);
+          const category = manualCat || vision?.category || voiceCat || 'Parede';
+          const color = vision?.color || topColor;
+          const isSurface = category === 'Parede' || category === 'Teto' || category === 'Revestimento / Azulejo';
+          const autoStain = !vision && isSurface && stainCheck.hasStain;
+
+          const attention = Boolean(
+            hasVoiceIssue ||
+            (vision ? vision.attention : autoStain)
+          );
+
+          let issueText = voiceHint || '';
+          if (vision?.issueText) {
+            issueText = issueText ? `${issueText} — ${vision.issueText}` : vision.issueText;
+          } else if (autoStain && !issueText) {
+            issueText = 'Possível sujidade/mancha detectada na superfície (confirmar)';
+          }
 
           resolve({
             category,
-            color: mid.color,
-            darkAlert,
-            attention: Boolean(hasVoiceIssue || possibleStain),
-            issueText: voiceHint
-              ? voiceHint
-              : (possibleStain ? 'Possível mancha/escurecimento detectado pela IA — confirmar.' : ''),
-            aiNote
+            color,
+            darkAlert: avgL < 50,
+            attention,
+            issueText
           });
         };
-        img.onerror = () => resolve({ category: 'Parede', color: 'branca', darkAlert: false, attention: false, issueText: voiceHint || '', aiNote: '' });
+        img.onerror = () => resolve({ category: manualCat || 'Limpeza / Geral', color: 'branca', darkAlert: false, attention: false, issueText: voiceHint || '' });
         img.src = dataUrl;
       });
     }
@@ -512,7 +807,7 @@
     }
 
     /* =========================================================================
-       NAVEGAÇÃO + VALIDAÇÃO DOS 3 OBRIGATÓRIOS NA TELA INICIAL
+       NAVEGAÇÃO + OBRIGATÓRIOS NA TELA INICIAL
        ========================================================================= */
     function tryStartInspection() {
       const missing = [];
@@ -540,11 +835,11 @@
       const el = document.getElementById('bottomBarContent');
       const totalMidias = state.rooms.reduce((a, r) => a + r.media.length, 0);
       if (currentPage === 1) {
-        el.innerHTML = `<span class="text-[11px] font-semibold text-navy/70">${state.rooms.length} amb. • ${totalMidias} mídia(s)</span>
+        el.innerHTML = `<span class="text-[11px] font-semibold text-navy/70">${state.rooms.length} amb. • ${totalMidias} foto(s)</span>
           <button onclick="tryStartInspection()" class="px-4 py-2 rounded-xl bg-skyapp text-white text-xs font-bold">Salvar e Iniciar Vistoria →</button>`;
       } else if (viewMode === 'capture') {
         el.innerHTML = `<button onclick="goPage(1)" class="px-3 py-2 rounded-xl bg-ice text-navy text-xs font-bold">← Voltar</button>
-          <span class="text-[11px] font-semibold text-navy/70">${totalMidias} foto(s)/vídeo(s)</span>
+          <span class="text-[11px] font-semibold text-navy/70">${totalMidias} foto(s)</span>
           <button onclick="viewMode='review'; renderPage2(); renderBottomBar(); window.scrollTo({top:0,behavior:'smooth'});" class="px-4 py-2 rounded-xl bg-skyapp text-white text-xs font-bold">Finalizar / Laudo →</button>`;
       } else {
         el.innerHTML = `<button onclick="viewMode='capture'; renderPage2(); renderBottomBar();" class="px-3 py-2 rounded-xl bg-ice text-navy text-xs font-bold">← Voltar às Fotos</button>
@@ -553,7 +848,7 @@
     }
 
     /* =========================================================================
-       TELA INICIAL — DADOS DA VISTORIA + MEDIDORES + CHAVES
+       TELA INICIAL
        ========================================================================= */
     function renderPage1() {
       const m = state.meta;
@@ -610,7 +905,6 @@
             <input type="text" value="${escapeHtml(m.endereco)}" oninput="state.meta.endereco=this.value; saveState();" placeholder="Ex.: Rua X, 123 — Apto 42 — Valinhos/SP" class="w-full px-3 py-2 rounded-xl bg-ice border border-navy/15 text-xs font-semibold text-navy" />
           </div>
 
-          <!-- Foto de Início / Fachada (OBRIGATÓRIA) -->
           <div class="space-y-1.5 pt-1">
             <label class="text-[11px] font-bold text-navy/70">Foto de Início / Fachada *</label>
             <div class="flex items-center gap-3">
@@ -622,7 +916,6 @@
             </div>
           </div>
 
-          <!-- GPS (OPCIONAL) -->
           <div class="space-y-1.5">
             <label class="text-[11px] font-bold text-navy/70">Validação de Localização (Opcional)</label>
             <div class="flex flex-wrap gap-2">
@@ -638,8 +931,6 @@
           </div>
         </div>
 
-        <!-- Medidores (Água, Luz e Gás) -->
-        <!-- Medidores (Água e Luz — opcionais) -->
         <div class="card p-4 space-y-2.5">
           <div class="text-xs font-extrabold text-navy">Medidores (Água e Luz — opcional)</div>
           <div class="space-y-2">
@@ -659,7 +950,6 @@
           </div>
         </div>
 
-        <!-- Registro de Chaves -->
         <div class="card p-4 space-y-2.5">
           <div class="text-xs font-extrabold text-navy">Registro de Chaves e Controles</div>
           <div class="flex items-center gap-2">
@@ -671,24 +961,24 @@
           </div>
         </div>
 
-        <div class="card p-4 space-y-2.5">
-          <div class="text-xs font-extrabold text-navy">Observações Gerais</div>
-          <div class="flex flex-wrap gap-2">
-            ${[
-              ['obsFaxinado', 'Imóvel faxinado'],
-              ['obsHidraulico', 'Sistema hidráulico ok'],
-              ['obsEletrico', 'Sistema elétrico ok'],
-              ['obsPinturaNova', 'Pintura nova']
-            ].map(([k, lbl]) => `
-              <button onclick="state.meta.${k}=!state.meta.${k}; saveState(); renderPage1();" class="chip px-3 py-1.5 rounded-xl text-[11px] font-bold ${m[k] ? 'active' : ''}">${m[k] ? '✓ ' : ''}${lbl}</button>
-            `).join('')}
+        <div class="card p-5 space-y-3 text-xs text-navy/80 leading-relaxed avoid-break">
+          <div class="border-b border-navy/10 pb-2">
+            <h3 class="text-sm font-extrabold text-navy">Guia do Cliente &amp; Orientações de Contestação</h3>
+            <p class="text-[11px] text-navy/65">Informações oficiais para locador(a), locatário(a) e administradora</p>
+          </div>
+          <p><strong>1. Prazo de Contestação (96 horas):</strong> Após o recebimento deste laudo de vistoria, as partes dispõem do prazo contratual de <strong>96 (noventa e seis) horas corridas</strong> para apontar eventuais divergências, omissões ou avarias não registradas.</p>
+          <p><strong>2. Chamado Único:</strong> Todas as solicitações de revisão ou contestação deverão ser encaminhadas em um <strong>único chamado/protocolo</strong>, acompanhadas de descrição objetiva e evidências fotográficas ou em vídeo de cada item contestado.</p>
+          <p><strong>3. Funcionamento e Instalações:</strong> Eventuais testes de parte elétrica, hidráulica, eletrodomésticos, aquecedores, registros, torneiras e descargas refletem exclusivamente o estado observado no momento da vistoria. Recomenda-se conferir a voltagem (110V/220V) de todas as tomadas antes da ligação de equipamentos.</p>
+          <p><strong>4. Conservação e Devolução:</strong> Conforme a Lei nº 8.245/91 (Art. 23, III), ao término da locação o imóvel deverá ser devolvido nas mesmas condições de conservação, pintura e funcionamento registradas neste laudo, ressalvadas as deteriorações decorrentes de seu uso normal.</p>
+          <div class="bg-ice rounded-xl p-3 border border-navy/10 text-[11px] text-navy/75">
+            <strong>Acesso às Mídias &amp; Personalização:</strong> Área destinada à inserção da logomarca, contatos, QR Codes de acesso às fotos/vídeos em alta resolução e canal oficial de atendimento da imobiliária responsável.
           </div>
         </div>
       `;
     }
 
     /* =========================================================================
-       AMBIENTES LIVRES (SEM LIMITE) + VOZ + IA CLASSIFICA + FINALIZAR
+       AMBIENTES + CÂMERA CONTÍNUA + ÁUDIO ININTERRUPTO
        ========================================================================= */
     function openRoomModal() {
       document.getElementById('roomPresetList').innerHTML = ROOM_PRESETS.map(name => `
@@ -743,7 +1033,7 @@
       const voiceHint = pendingVoiceNote.trim();
       for (const file of Array.from(input.files)) {
         const stamped = await stampPhotoDataUrl(file);
-        const ai = await analyzeImageOffline(stamped.dataUrl, room.name, voiceHint);
+        const ai = await analyzeImageOffline(stamped.dataUrl, room.name, voiceHint, null);
         room.media.push({
           id: uid(),
           type: 'photo',
@@ -754,8 +1044,7 @@
           estado: ai.attention ? 'Em regular estado' : 'Em bom estado',
           attention: ai.attention,
           issueText: ai.issueText,
-          darkAlert: ai.darkAlert,
-          aiNote: ai.aiNote
+          darkAlert: ai.darkAlert
         });
       }
 
@@ -765,7 +1054,7 @@
       await saveState();
       renderPage2();
       renderBottomBar();
-      showToast('Foto(s) classificada(s) pela IA!');
+      showToast('Foto(s) adicionada(s)!');
     }
 
     function updateMedia(roomId, mediaId, field, value) {
@@ -827,35 +1116,34 @@
             <div class="flex items-center justify-between gap-2">
               <div>
                 <h2 class="text-base font-extrabold text-navy">${escapeHtml(activeRoom.name)}</h2>
-                <p class="text-[11px] text-navy/65">${activeRoom.media.length} foto(s) • Sem limite • IA organiza automaticamente</p>
+                <p class="text-[11px] text-navy/65">${activeRoom.media.length} foto(s) • Sem limite</p>
               </div>
               <button onclick="removeRoom('${activeRoom.id}')" class="text-[11px] font-bold text-red-600 px-2 py-1 rounded-lg bg-red-50">Excluir</button>
             </div>
 
-            <!-- Botão de Microfone para auxiliar a IA -->
+            <!-- Áudio Contínuo -->
             <div class="bg-ice rounded-xl p-3 space-y-2 border border-navy/10">
               <div class="flex items-center justify-between gap-2">
-                <span class="text-[11px] font-bold text-navy">Auxílio por voz para a IA (opcional)</span>
-                <button onclick="toggleVoiceNote()" class="px-3 py-1.5 rounded-xl text-xs font-bold ${isListeningVoice ? 'bg-red-600 text-white animate-pulse' : 'bg-navy text-white'}">
-                  ${isListeningVoice ? '⏹ Ouvindo...' : '🎤 Falar observação'}
+                <span class="text-[11px] font-bold text-navy">Áudio contínuo (classifica a próxima foto)</span>
+                <button id="pageMicBtn" onclick="toggleVoiceNote()" class="px-3 py-1.5 rounded-xl text-xs font-bold ${wantListening ? 'bg-red-600 text-white animate-pulse' : 'bg-navy text-white'}">
+                  ${wantListening ? '⏹ Parar gravação' : '🎤 Gravar contínuo'}
                 </button>
               </div>
-              <input type="text" value="${escapeHtml(pendingVoiceNote)}" oninput="pendingVoiceNote=this.value" placeholder="Ex.: risco na parede perto da janela (anexa na próxima foto)" class="w-full px-3 py-1.5 rounded-lg bg-white border border-navy/10 text-xs" />
+              <input id="pageVoiceInput" type="text" value="${escapeHtml(pendingVoiceNote)}" oninput="pendingVoiceNote=this.value" placeholder="Fale ex.: torneira, armário, vaso sanitário ou risco na parede..." class="w-full px-3 py-1.5 rounded-lg bg-white border border-navy/10 text-xs" />
             </div>
 
-            <!-- Captura Livre e Sem Limite -->
+            <!-- Câmera Contínua (NÃO FECHA!) + Galeria -->
             <div class="grid grid-cols-2 gap-2">
-              <label class="cursor-pointer py-3 px-3 rounded-xl bg-skyapp text-white text-xs font-bold text-center shadow-sm">
-                📷 Tirar Foto Livre
-                <input type="file" accept="image/*" capture="environment" multiple class="hidden" onchange="handleRoomPhotos('${activeRoom.id}', this)" />
-              </label>
+              <button onclick="openContinuousCamera('${activeRoom.id}')" class="py-3 px-3 rounded-xl bg-skyapp text-white text-xs font-bold text-center shadow-sm">
+                📷 Abrir Câmera Contínua
+              </button>
               <label class="cursor-pointer py-3 px-3 rounded-xl bg-navy text-white text-xs font-bold text-center shadow-sm">
                 🖼 Subir da Galeria
                 <input type="file" accept="image/*" multiple class="hidden" onchange="handleRoomPhotos('${activeRoom.id}', this)" />
               </label>
             </div>
 
-            ${isAnalyzing ? `<div class="text-center text-xs font-bold text-skyapp py-2">IA analisando e separando foto(s)...</div>` : ''}
+            ${isAnalyzing ? `<div class="text-center text-xs font-bold text-skyapp py-2">Processando foto(s)...</div>` : ''}
           </div>
 
           <div class="space-y-2.5">
@@ -912,7 +1200,6 @@
       const totalAtencao = state.rooms.reduce((a, r) => a + r.media.filter(x => x.attention).length, 0);
 
       el.innerHTML = `
-        <!-- PÁGINA 1 PDF: CAPA + TERMOS -->
         <div class="card p-5 space-y-3 print-page">
           <div class="flex items-center justify-between border-b border-navy/10 pb-3">
             <div>
@@ -938,12 +1225,18 @@
             })()}
             <div><strong>Chaves/Controles:</strong> ${escapeHtml(m.chavesQtd || '—')}</div>
           </div>
+          ${(m.chavesFoto || m.medidorAguaFoto || m.medidorLuzFoto) ? `
+            <div class="grid grid-cols-3 gap-2 pt-1">
+              ${m.chavesFoto ? `<div class="space-y-1"><img src="${m.chavesFoto}" class="w-full h-24 object-cover rounded-lg border border-navy/10" /><div class="text-[10px] font-bold text-navy/70 text-center">Chaves/Controles</div></div>` : ''}
+              ${m.medidorAguaFoto ? `<div class="space-y-1"><img src="${m.medidorAguaFoto}" class="w-full h-24 object-cover rounded-lg border border-navy/10" /><div class="text-[10px] font-bold text-navy/70 text-center">Medidor Água</div></div>` : ''}
+              ${m.medidorLuzFoto ? `<div class="space-y-1"><img src="${m.medidorLuzFoto}" class="w-full h-24 object-cover rounded-lg border border-navy/10" /><div class="text-[10px] font-bold text-navy/70 text-center">Medidor Luz</div></div>` : ''}
+            </div>
+          ` : ''}
           <div class="bg-ice p-3 rounded-xl text-[11px] text-navy/80 leading-relaxed">
             <strong>Termos da Vistoria (Lei nº 8.245/91):</strong> O presente laudo registra fielmente o estado de conservação e funcionamento do imóvel na data da vistoria (Art. 22, V e Art. 23, III). Todas as fotografias integram este documento como anexo probatório.
           </div>
         </div>
 
-        <!-- PÁGINA 2 PDF: RESUMO DA VISTORIA -->
         <div class="card p-5 space-y-3 print-page">
           <h2 class="text-sm font-extrabold text-navy">Resumo da Vistoria</h2>
           <div class="grid grid-cols-3 gap-2 text-center">
@@ -971,7 +1264,6 @@
           </table>
         </div>
 
-        <!-- AMBIENTES E FOTOS (COM OPÇÃO DE EXCLUIR FOTOS BORRADAS/RUINS) -->
         ${state.rooms.map((r, rIdx) => {
           const ordered = sortByStandardOrder(r.media);
           return `
@@ -994,7 +1286,6 @@
           `;
         }).join('')}
 
-        <!-- ÚLTIMA PÁGINA: GUIA DO CLIENTE -->
         <div class="card p-5 space-y-2 text-xs text-navy/80">
           <h3 class="text-sm font-extrabold text-navy">Guia do Cliente &amp; Contestação (96h)</h3>
           <p>Espaço reservado para personalização da imobiliária (White-Label), QR Codes de acesso às mídias e canal de contestação em chamado único dentro do prazo contratual de 96 horas.</p>
